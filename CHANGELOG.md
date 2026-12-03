@@ -6,6 +6,17 @@ All notable changes to Nashir are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Changed
+
+- **Diagrams:** the decorative motion (fade-in, flowing connectors) is removed. A **hand tool** now lets you drag a diagram that does not fit its frame, in the page and in the full-window view; zoom, fit and Ctrl + wheel stay.
+- **Settings:** font choices sit on their own line instead of wrapping beside the label; the last row of each card no longer shows a stray divider; the side menu shows the version.
+
+### Fixed
+
+- A black vertical line beside the outline and the settings menu (logical border colors are not applied by the text renderer; the hairline is now a drawn element).
+
 ## [0.3.0] - 2026-12-03
 
 Right-to-left lists fixed at the root, automatic updates, redesigned settings and a better diagram viewer.
@@ -13,8 +24,8 @@ Right-to-left lists fixed at the root, automatic updates, redesigned settings an
 ### Added
 
 - **Updates:** Nashir checks GitHub Releases at start-up (at most every 6 hours, can be turned off) and shows a banner with *Update now*, *What's new*, *Skip this version* and *Later*. The installer is downloaded, checked against the release's published SHA-256 and, on an installed Windows copy, run silently so the app restarts updated. Portable copies open the download page. *Help → Check for updates…* and the Updates settings page check on demand.
-- **Settings:** a side menu with icons (tabs along the top on a phone) with pages General, Appearance, Reading, Documents, Diagrams, Updates, Privacy and About. New options: status bar, number of recent files, file-change notifications, diagram fit and motion, automatic updates.
-- **Diagrams:** fit to width (now the default, switchable), Ctrl + wheel and pinch zoom, a full-window view with drag-to-move, a fit button, a fade-in entrance and flowing connectors under the pointer.
+- **Settings:** a side menu with icons (tabs along the top on a phone) with pages General, Appearance, Reading, Documents, Diagrams, Updates, Privacy and About. New options: status bar, number of recent files, file-change notifications, diagram fit, automatic updates.
+- **Diagrams:** fit to width (now the default, switchable), Ctrl + wheel and pinch zoom, a full-window view with drag-to-move, a fit button.
 
 ### Fixed
 

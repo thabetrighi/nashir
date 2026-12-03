@@ -84,7 +84,27 @@ function SidebarTabButton(props: { label: string; selected: boolean; onPress: ()
   );
 }
 
+/** The outline panel with a hairline on its inner edge (a drawn line: logical border colors are not applied). */
 export function Sidebar(props: { tab: Tab; meta: DocumentMeta; drawer?: boolean }) {
+  const p = palette;
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        width: props.drawer ? Math.min(320, Math.round(width() * 0.86)) : 280,
+        backgroundColor: p().panel,
+        boxShadow: props.drawer ? [{ x: 0, y: 0, blur: 32, color: p().shadow }] : undefined,
+      }}
+    >
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <SidebarPanel {...props} />
+      </View>
+      <View style={{ width: 1, backgroundColor: p().divider }} />
+    </View>
+  );
+}
+
+function SidebarPanel(props: { tab: Tab; meta: DocumentMeta; drawer?: boolean }) {
   const p = palette;
   const filter = signal("");
   let list!: ListRef;
@@ -101,13 +121,7 @@ export function Sidebar(props: { tab: Tab; meta: DocumentMeta; drawer?: boolean 
 
   return (
     <View
-      style={{
-        width: props.drawer ? Math.min(320, Math.round(width() * 0.86)) : 280,
-        backgroundColor: p().panel,
-        borderEndWidth: 1,
-        borderColor: p().divider,
-        boxShadow: props.drawer ? [{ x: 0, y: 0, blur: 32, color: p().shadow }] : undefined,
-      }}
+      style={{ flex: 1 }}
     >
       <View style={{ flexDirection: "row", gap: 4, margin: 10, padding: 3, borderRadius: 10, backgroundColor: p().chrome }}>
         <SidebarTabButton label={t("sidebar.contents")} selected={!showBookmarks()} onPress={() => updateSettings({ sidebarTab: "contents" })} />

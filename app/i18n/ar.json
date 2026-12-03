@@ -158,13 +158,11 @@
   "settings.watch.hint": "يعرض شريطًا لإعادة التحميل عند تعديل الملف المفتوح من برنامج آخر.",
   "settings.maxSize.hint": "تُرفض الملفات الأكبر للحفاظ على سلاسة التطبيق.",
   "settings.images": "الصور",
-  "settings.diagrams.hint": "ينطبق على مخططات Mermaid. Ctrl + العجلة لتكبير المخطط؛ وزر التوسيع يعرضه بملء النافذة حيث يمكنك سحبه للتنقل.",
+  "settings.diagrams.hint": "ينطبق على مخططات Mermaid. استخدم أداة اليد لسحب المخطط، وCtrl + العجلة أو أزرار التكبير للتكبير، وزر التوسيع لعرضه بملء النافذة.",
   "settings.diagramFit": "فتح المخططات",
   "settings.diagramFit.hint": "ملاءمة لعرض الصفحة، أو بحجمها الطبيعي.",
   "settings.diagramFit.fit": "ملاءمة العرض",
   "settings.diagramFit.actual": "الحجم الفعلي",
-  "settings.diagramMotion": "الحركة",
-  "settings.diagramMotion.hint": "تظهر المخططات بانسيابية، وتتحرك الموصلات عند مرور المؤشر عليها.",
   "settings.autoUpdate": "التحقق من التحديثات تلقائيًا",
   "settings.autoUpdate.hint": "يبحث عن إصدار جديد عند تشغيل ناشر (مرة كل 6 ساعات على الأكثر).",
   "settings.skipped": "الإصدار المتجاهَل: {version}",
@@ -194,5 +192,6 @@
   "action.checkUpdates": "التحقق من التحديثات…",
   "diagram.actual": "الحجم الفعلي (100%)",
   "diagram.fitWidth": "ملاءمة العرض",
-  "diagram.hint": "Ctrl + العجلة للتكبير · اسحب للتنقل · Esc للإغلاق"
+  "diagram.hint": "Ctrl + العجلة للتكبير · أداة اليد أو السحب للتنقل · Esc للإغلاق",
+  "diagram.hand": "أداة اليد: اسحب للتنقل"
 }

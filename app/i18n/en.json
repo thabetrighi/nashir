@@ -158,13 +158,11 @@
   "settings.watch.hint": "Shows a banner to reload when the open file is edited elsewhere.",
   "settings.maxSize.hint": "Larger files are refused to keep the app responsive.",
   "settings.images": "Images",
-  "settings.diagrams.hint": "Applies to Mermaid diagrams. Ctrl + wheel zooms a diagram; the expand button shows it full window, where you can drag to move around.",
+  "settings.diagrams.hint": "Applies to Mermaid diagrams. Use the hand tool to drag a diagram around, Ctrl + wheel or the zoom buttons to zoom, and expand to see it full window.",
   "settings.diagramFit": "Open diagrams",
   "settings.diagramFit.hint": "Fitted to the page's width, or at their natural size.",
   "settings.diagramFit.fit": "Fit to width",
   "settings.diagramFit.actual": "Actual size",
-  "settings.diagramMotion": "Motion",
-  "settings.diagramMotion.hint": "Diagrams fade in, and their connectors flow while the pointer is over them.",
   "settings.autoUpdate": "Check for updates automatically",
   "settings.autoUpdate.hint": "Looks for a new version when Nashir starts (at most every 6 hours).",
   "settings.skipped": "Skipped version: {version}",
@@ -194,5 +192,6 @@
   "action.checkUpdates": "Check for updates…",
   "diagram.actual": "Actual size (100%)",
   "diagram.fitWidth": "Fit to width",
-  "diagram.hint": "Ctrl + wheel to zoom · drag to move · Esc to close"
+  "diagram.hint": "Ctrl + wheel to zoom · hand tool or drag to move · Esc to close",
+  "diagram.hand": "Hand tool: drag to move"
 }

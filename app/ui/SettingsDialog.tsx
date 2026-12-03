@@ -44,20 +44,33 @@ function Group(props: { title?: string; hint?: string; children: JSX.Element | J
           {props.title}
         </Text>
       ) : null}
-      <View style={{ backgroundColor: p().chrome, borderRadius: 12, borderWidth: 1, borderColor: p().divider, paddingHorizontal: 16, paddingVertical: 4 }}>
-        {props.children}
+      <View style={{ backgroundColor: p().chrome, borderRadius: 12, borderWidth: 1, borderColor: p().divider, paddingHorizontal: 16, overflow: "hidden" }}>
+        {/* The last row's divider is pushed out of the clipped card. */}
+        <View style={{ marginBottom: -1 }}>{props.children}</View>
       </View>
       {props.hint ? <Text style={{ fontSize: 12, color: p().textMuted, lineHeight: 18, paddingHorizontal: 4 }}>{props.hint}</Text> : null}
     </View>
   );
 }
 
-function Row(props: { label: string; hint?: string; children?: JSX.Element | JSX.Element[] }) {
+/** One setting: its name and hint, and the control beside it (or below it when `stack`). */
+function Row(props: { label: string; hint?: string; stack?: boolean; children?: JSX.Element | JSX.Element[] }) {
   const p = palette;
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", paddingVertical: 12, borderBottomWidth: 1, borderColor: p().divider }}>
-      <View style={{ flex: 1, minWidth: 180, gap: 2 }}>
-        <Text style={{ fontSize: 14, color: p().text }}>{props.label}</Text>
+    <View
+      style={{
+        flexDirection: props.stack ? "column" : "row",
+        alignItems: props.stack ? "stretch" : "center",
+        justifyContent: "space-between",
+        gap: props.stack ? 10 : 16,
+        flexWrap: props.stack ? "nowrap" : "wrap",
+        paddingVertical: 13,
+        borderBottomWidth: 1,
+        borderColor: p().divider,
+      }}
+    >
+      <View style={{ flex: props.stack ? undefined : 1, minWidth: props.stack ? 0 : 200, gap: 2 }}>
+        <Text style={{ fontSize: 14, fontWeight: "500", color: p().text }}>{props.label}</Text>
         {props.hint ? <Text style={{ fontSize: 12, color: p().textMuted, lineHeight: 17 }}>{props.hint}</Text> : null}
       </View>
       {props.children}
@@ -68,7 +81,7 @@ function Row(props: { label: string; hint?: string; children?: JSX.Element | JSX
 function Chips(props: { value: string; options: readonly { id: string; label: string; family: string }[]; onChange: (id: string) => void; label: string }) {
   const p = palette;
   return (
-    <View accessibilityLabel={props.label} style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, maxWidth: 380 }}>
+    <View accessibilityLabel={props.label} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {props.options.map((o) => (
         <View
           role="button"
@@ -238,10 +251,10 @@ function Reading() {
         </Row>
       </Group>
       <Group title={t("settings.fonts")}>
-        <Row label={t("settings.font")}>
+        <Row stack label={t("settings.font")}>
           <Chips label={t("settings.font")} value={s().font} options={READING_FONTS} onChange={(font) => updateSettings({ font })} />
         </Row>
-        <Row label={t("settings.codeFont")}>
+        <Row stack label={t("settings.codeFont")}>
           <Chips label={t("settings.codeFont")} value={s().codeFont} options={CODE_FONTS} onChange={(codeFont) => updateSettings({ codeFont })} />
         </Row>
       </Group>
@@ -303,9 +316,6 @@ function Diagrams() {
             { value: "actual", label: t("settings.diagramFit.actual") },
           ]}
         />
-      </Row>
-      <Row label={t("settings.diagramMotion")} hint={t("settings.diagramMotion.hint")}>
-        <Toggle label={t("settings.diagramMotion")} value={s().diagramMotion} onChange={(diagramMotion) => updateSettings({ diagramMotion })} />
       </Row>
     </Group>
   );
@@ -435,7 +445,7 @@ export function SettingsDialog() {
       style={{
         width: 860,
         maxWidth: phone() ? "100%" : "94%",
-        height: phone() ? "100%" : 600,
+        height: phone() ? "100%" : 640,
         maxHeight: phone() ? "100%" : "90%",
         alignSelf: "center",
         marginVertical: "auto",
@@ -464,11 +474,17 @@ export function SettingsDialog() {
             ))}
           </Scroll>
         ) : (
-          <Scroll scrollbar={false} style={{ width: 210, flexGrow: 0, backgroundColor: p().chrome, borderEndWidth: 1, borderColor: p().divider }} contentStyle={{ gap: 2, padding: 10 }}>
-            {PAGES.map((page) => (
-              <NavItem page={page} />
-            ))}
-          </Scroll>
+          <View style={{ width: 220, flexDirection: "row", backgroundColor: p().chrome }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Scroll scrollbar={false} style={{ flex: 1 }} contentStyle={{ gap: 2, padding: 10 }}>
+                {PAGES.map((page) => (
+                  <NavItem page={page} />
+                ))}
+              </Scroll>
+              <Text style={{ fontSize: 11.5, color: p().textMuted, padding: 14, direction: "ltr", textAlign: "center" }}>{`Nashir ${VERSION}`}</Text>
+            </View>
+            <View style={{ width: 1, backgroundColor: p().divider }} />
+          </View>
         )}
         <Scroll style={{ flex: 1 }} contentStyle={{ padding: phone() ? 14 : 24, gap: 20 }}>
           <Text role="header" style={{ fontSize: 22, fontWeight: "700", color: p().text }}>

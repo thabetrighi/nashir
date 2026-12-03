@@ -13,30 +13,8 @@ import { palette } from "./theme";
 
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 2.5, 3, 4];
 
-// ------------------------------------------------------------- motion
-// Connectors flow (marching dashes) while a diagram is hovered or in the
-// full view. One shared ticker serves every diagram and runs only while
-// someone is watching one.
 
-const phase = signal(0);
-let watchers = 0;
-let ticker: ReturnType<typeof setInterval> | undefined;
-
-function watch(on: boolean) {
-  watchers = Math.max(0, watchers + (on ? 1 : -1));
-  if (watchers > 0 && !ticker) {
-    ticker = setInterval(() => phase.update((v) => (v + 1) % 1000), 50);
-  } else if (watchers === 0 && ticker) {
-    clearInterval(ticker);
-    ticker = undefined;
-  }
-}
-
-/** A line that is a connector (not a filled shape or a border). */
-const isConnector = (shape: { fill?: string; stroke?: string; strokeWidth: number }) =>
-  !shape.fill && !!shape.stroke && shape.strokeWidth > 0 && shape.strokeWidth <= 2.6;
-
-function SceneView(props: { scene: Scene; zoom: number; flowing?: () => boolean }) {
+function SceneView(props: { scene: Scene; zoom: number }) {
   const p = palette;
   const color = (token: string | undefined) => (token ? (token.startsWith("#") ? token : (p().diagram[token] ?? p().diagram.text)) : undefined);
   const paths = props.scene.shapes.map((s) => ({ shape: s, path: new Path2D(s.d) }));
@@ -50,8 +28,6 @@ function SceneView(props: { scene: Scene; zoom: number; flowing?: () => boolean 
           cx.scale(z, z);
           cx.lineJoin = "round";
           cx.lineCap = "round";
-          const flow = props.flowing?.() ?? false;
-          const tick = flow ? phase() : 0;
           for (const { shape, path } of paths) {
             const fill = color(shape.fill);
             if (fill) {
@@ -62,13 +38,7 @@ function SceneView(props: { scene: Scene; zoom: number; flowing?: () => boolean 
             if (stroke && shape.strokeWidth > 0) {
               cx.strokeStyle = stroke;
               cx.lineWidth = shape.strokeWidth;
-              if (flow && isConnector(shape)) {
-                cx.setLineDash([7, 5]);
-                cx.lineDashOffset = -tick * 1.2;
-              } else {
-                cx.setLineDash(shape.dash ? [5, 4] : []);
-                cx.lineDashOffset = 0;
-              }
+              cx.setLineDash(shape.dash ? [5, 4] : []);
               cx.stroke(path);
             }
           }
@@ -111,6 +81,8 @@ function SceneView(props: { scene: Scene; zoom: number; flowing?: () => boolean 
 function createZoom(scene: Scene, full: boolean) {
   const mode = signal<"fit" | number>(full || settings().diagramFit === "fit" ? "fit" : 1);
   const avail = signal({ w: 0, h: 0 });
+  /** The hand tool: dragging moves the diagram. Always on in the full view. */
+  const hand = signal(full);
   const fitZoom = () => {
     const { w, h } = avail();
     if (w <= 0) return 1;
@@ -125,7 +97,7 @@ function createZoom(scene: Scene, full: boolean) {
     if (next) mode.set(next);
   };
   const scale = (factor: number) => mode.set(Math.min(4, Math.max(0.2, zoom() * factor)));
-  return { mode, avail, zoom, step, scale };
+  return { mode, avail, hand, zoom, step, scale };
 }
 
 type ZoomState = ReturnType<typeof createZoom>;
@@ -147,6 +119,7 @@ function Toolbar(props: { state: ZoomState; source: string; kind: string; onExpa
       </View>
       <IconButton icon="zoomIn" label={t("diagram.zoomIn")} size={16} onPress={() => z.step(1)} />
       <IconButton icon="fit" label={t("diagram.fitWidth")} size={16} active={z.mode() === "fit"} onPress={() => z.mode.set("fit")} />
+      <IconButton icon="hand" label={t("diagram.hand")} size={16} active={z.hand()} onPress={() => z.hand.set(!z.hand())} />
       <View style={{ width: 1, height: 18, backgroundColor: p().divider, marginHorizontal: 4 }} />
       <IconButton
         icon="copy"
@@ -175,21 +148,18 @@ function Toolbar(props: { state: ZoomState; source: string; kind: string; onExpa
 }
 
 /**
- * The scrolling surface of a diagram: Ctrl + wheel and pinch zoom, drag to
- * pan, and the available size reported for fitting.
+ * The scrolling surface of a diagram: Ctrl + wheel and pinch zoom, the hand
+ * tool to drag it around, and the available size reported for fitting.
  */
 function Viewport(props: { scene: Scene; state: ZoomState; full: boolean }) {
   const z = props.state;
-  const flowing = signal(false);
-  const appear = signal(!settings().diagramMotion);
-  if (!appear()) setTimeout(() => appear.set(true), 30);
   let hRef: ScrollRef | undefined;
   let vRef: ScrollRef | undefined;
   let at = { x: 0, y: 0 };
   let from = { x: 0, y: 0 };
   const pan = PanResponder.create({
     onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_e, g) => props.full && (Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4),
+    onMoveShouldSetPanResponder: (_e, g) => z.hand() && (Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
     onPanResponderGrant: () => {
       from = { ...at };
     },
@@ -198,46 +168,26 @@ function Viewport(props: { scene: Scene; state: ZoomState; full: boolean }) {
       vRef?.scrollTo({ y: Math.max(0, from.y - g.dy), animated: false });
     },
   });
-  const body = (
-    <View
-      style={{ opacity: appear() ? 1 : 0, transform: appear() ? "none" : "translateY(8px) scale(0.98)", transitionProperty: "opacity,transform", transitionDuration: 320 }}
-      onMouseEnter={() => {
-        if (settings().diagramMotion && !flowing()) {
-          flowing.set(true);
-          watch(true);
-        }
-      }}
-      onMouseLeave={() => {
-        if (flowing()) {
-          flowing.set(false);
-          watch(false);
-        }
-      }}
-    >
-      <SceneView scene={props.scene} zoom={z.zoom()} flowing={flowing} />
-    </View>
-  );
   return (
     <View
-      style={{ flex: props.full ? 1 : undefined, direction: "ltr" }}
+      style={{ flex: props.full ? 1 : undefined, maxHeight: props.full ? undefined : 560, direction: "ltr", cursor: z.hand() ? "grab" : undefined }}
       onLayout={(e) => z.avail.set({ w: e.bounds.size.width, h: e.bounds.size.height })}
       onWheel={(e) => {
         if (e.modifiers.control || e.modifiers.platform) z.step(e.delta.y < 0 ? 1 : -1);
       }}
       onPinch={(e) => z.scale(1 + e.delta)}
-      {...(props.full ? pan.panHandlers : {})}
+      {...pan.panHandlers}
     >
-      {props.full ? (
-        <Scroll ref={(n: ScrollRef) => (vRef = n)} onScroll={(e) => (at = { ...at, y: e.offset.y })} style={{ flex: 1 }}>
-          <Scroll horizontal ref={(n: ScrollRef) => (hRef = n)} onScroll={(e) => (at = { ...at, x: e.offset.x })} contentStyle={{ padding: 24, flexGrow: 1, justifyContent: "center" }}>
-            {body}
-          </Scroll>
+      <Scroll ref={(n: ScrollRef) => (vRef = n)} onScroll={(e) => (at = { ...at, y: e.offset.y })} style={{ flex: props.full ? 1 : undefined }}>
+        <Scroll
+          horizontal
+          ref={(n: ScrollRef) => (hRef = n)}
+          onScroll={(e) => (at = { ...at, x: e.offset.x })}
+          contentStyle={{ flexGrow: 1, justifyContent: "center", padding: props.full ? 24 : 12 }}
+        >
+          <SceneView scene={props.scene} zoom={z.zoom()} />
         </Scroll>
-      ) : (
-        <Scroll horizontal contentStyle={{ flexGrow: 1, justifyContent: "center", paddingHorizontal: 12, paddingBottom: 12 }}>
-          {body}
-        </Scroll>
-      )}
+      </Scroll>
     </View>
   );
 }

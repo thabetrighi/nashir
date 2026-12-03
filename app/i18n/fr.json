@@ -158,13 +158,11 @@
   "settings.watch.hint": "Affiche un bandeau pour recharger quand le fichier ouvert est modifié ailleurs.",
   "settings.maxSize.hint": "Les fichiers plus gros sont refusés pour garder l'application fluide.",
   "settings.images": "Images",
-  "settings.diagrams.hint": "S'applique aux diagrammes Mermaid. Ctrl + molette zoome ; le bouton d'agrandissement l'affiche en plein écran, où on peut le faire glisser.",
+  "settings.diagrams.hint": "S'applique aux diagrammes Mermaid. L'outil main déplace un diagramme, Ctrl + molette ou les boutons zooment, l'agrandissement l'affiche en plein écran.",
   "settings.diagramFit": "Ouverture des diagrammes",
   "settings.diagramFit.hint": "Ajustés à la largeur de la page, ou à leur taille naturelle.",
   "settings.diagramFit.fit": "Ajuster à la largeur",
   "settings.diagramFit.actual": "Taille réelle",
-  "settings.diagramMotion": "Animation",
-  "settings.diagramMotion.hint": "Les diagrammes apparaissent en fondu et leurs connecteurs s'animent au survol.",
   "settings.autoUpdate": "Rechercher les mises à jour automatiquement",
   "settings.autoUpdate.hint": "Cherche une nouvelle version au démarrage (au plus toutes les 6 heures).",
   "settings.skipped": "Version ignorée : {version}",
@@ -194,5 +192,6 @@
   "action.checkUpdates": "Rechercher les mises à jour…",
   "diagram.actual": "Taille réelle (100 %)",
   "diagram.fitWidth": "Ajuster à la largeur",
-  "diagram.hint": "Ctrl + molette pour zoomer · glisser pour déplacer · Échap pour fermer"
+  "diagram.hint": "Ctrl + molette pour zoomer · main ou glisser pour déplacer · Échap pour fermer",
+  "diagram.hand": "Outil main : glisser pour déplacer"
 }

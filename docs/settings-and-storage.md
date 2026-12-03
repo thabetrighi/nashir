@@ -50,4 +50,4 @@ Settings → *Restore defaults* resets the reading and appearance settings. To e
 
 ## Settings added in 0.3.0
 
-`autoUpdate` (default on), `skippedVersion`, `lastUpdateCheck`, `showStatusBar`, `watchFiles`, `diagramFit` (`fit` | `actual`), `diagramMotion`, `recentLimit` (5, 10 or 20). Settings pages: General, Appearance, Reading, Documents, Diagrams, Updates, Privacy, About.
+`autoUpdate` (default on), `skippedVersion`, `lastUpdateCheck`, `showStatusBar`, `watchFiles`, `diagramFit` (`fit` | `actual`), `recentLimit` (5, 10 or 20). Settings pages: General, Appearance, Reading, Documents, Diagrams, Updates, Privacy, About.

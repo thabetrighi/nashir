@@ -48,8 +48,6 @@ export interface Settings {
   watchFiles: boolean;
   /** How a diagram opens: fitted to the page's width, or at its natural size. */
   diagramFit: "fit" | "actual";
-  /** Animate diagrams (flowing connectors, a gentle entrance). */
-  diagramMotion: boolean;
   /** How many recent files the start page lists. */
   recentLimit: number;
 }
@@ -77,7 +75,6 @@ export const DEFAULT_SETTINGS: Settings = {
   showStatusBar: true,
   watchFiles: true,
   diagramFit: "fit",
-  diagramMotion: true,
   recentLimit: 10,
 };
 
