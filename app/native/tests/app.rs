@@ -313,3 +313,59 @@ fn settings_offer_the_start_mode_and_fit_a_phone() {
     assert!(app.shows("ملء الشاشة"));
     assert!(app.shows("حجم عادي"));
 }
+
+/// The `(x, width)` of the laid-out text view whose text is `text`.
+fn text_box(app: &Headless, text: &str) -> (f32, f32) {
+    let node = app
+        .screen()
+        .layout_nodes()
+        .into_iter()
+        .find(|n| n.text.as_ref().is_some_and(|t| t.text.text == text))
+        .unwrap_or_else(|| panic!("no text `{text}` on screen"));
+    (node.bounds.origin.x.0, node.bounds.size.width.0)
+}
+
+#[test]
+fn list_bullets_sit_on_the_side_of_their_direction() {
+    let dir = temp_dir("bullets");
+    let doc = dir.join("lists.md");
+    std::fs::write(
+        &doc,
+        "# قوائم\n\nنص عربي قبل القائمة.\n\n- خطة صارمة\n- استرشادية\n\n> اقتباس عربي\n\n# Lists\n\nSome English before the list.\n\n- Strict plan\n- Advisory\n",
+    )
+    .unwrap();
+    let mut app = desktop("ar-DZ");
+    app.wait_for("مرحباً بك في ناشر").unwrap();
+    app.drop_files("id:reader", vec![file_url(&doc)]).unwrap();
+    app.wait_for("خطة صارمة").unwrap();
+
+    // Right to left: the bullet comes after the text's end (on its right).
+    let (text_x, text_w) = text_box(&app, "خطة صارمة");
+    let bullet = app
+        .screen()
+        .layout_nodes()
+        .into_iter()
+        .filter(|n| n.text.as_ref().is_some_and(|t| t.text.text == "•"))
+        .map(|n| n.bounds.origin.x.0)
+        .next()
+        .expect("a bullet");
+    assert!(
+        bullet >= text_x + text_w - 1.0,
+        "Arabic bullet at {bullet} should be right of the text ({text_x}..{})",
+        text_x + text_w
+    );
+
+    // Left to right (the English list further down): before the text.
+    let (en_x, _) = text_box(&app, "Strict plan");
+    let bullets: Vec<f32> = app
+        .screen()
+        .layout_nodes()
+        .into_iter()
+        .filter(|n| n.text.as_ref().is_some_and(|t| t.text.text == "•"))
+        .map(|n| n.bounds.origin.x.0)
+        .collect();
+    assert!(
+        bullets.iter().any(|&b| b < en_x),
+        "an English bullet should be left of its text at {en_x}: {bullets:?}"
+    );
+}

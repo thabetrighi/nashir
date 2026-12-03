@@ -111,6 +111,17 @@ function FrontMatter(props: { yaml: string }) {
   );
 }
 
+// TextView places a list's bullet at the physical left of its item and draws a
+// quote's bar on the left, whatever the direction. Right to left they move to
+// the right: the bullet sits in the indent (which is on the right), the bar
+// on the right side of the quote.
+const LTR_CLASSES = { root: "gap-4" };
+const RTL_CLASSES = {
+  root: "gap-4",
+  listMarker: "right-auto left-full w-6 text-left",
+  blockquote: "border-l-0 border-r-2",
+};
+
 function SectionRow(props: { meta: DocumentMeta; index: () => number; onLink: (url: string) => void }) {
   const p = palette;
   const markdown = computed(() => {
@@ -132,7 +143,7 @@ function SectionRow(props: { meta: DocumentMeta; index: () => number; onLink: (u
           options={{ frontmatter: props.index() === 0 && props.meta.frontMatter }}
           extensions={EXTENSIONS}
           styles={readingStyles()}
-          classes={{ root: "gap-4" }}
+          classes={direction() === "rtl" ? RTL_CLASSES : LTR_CLASSES}
           codeBlockActions={[{ id: "copy", label: t("action.copy") }]}
           onLinkPress={({ url }) => props.onLink(url)}
           renderImage={(image) => <DocImage docId={props.meta.id} image={image} />}
