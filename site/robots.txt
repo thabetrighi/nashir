@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thabetrighi.github.io/nashir/sitemap.xml

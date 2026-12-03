@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="446" height="273" viewBox="0 0 446 273" font-family="'Segoe UI', 'IBM Plex Sans Arabic', Tahoma, 'Noto Sans Arabic', sans-serif">
+<title>تاريخ المشروع</title>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M22 48H282A6 6 0 0 1 288 54V72A6 6 0 0 1 282 78H22A6 6 0 0 1 16 72V54A6 6 0 0 1 22 48Z" fill="#0F766E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 48H424A6 6 0 0 1 430 54V72A6 6 0 0 1 424 78H306A6 6 0 0 1 300 72V54A6 6 0 0 1 306 48Z" fill="#2563EB" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16 107H430" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 90H138A8 8 0 0 1 146 98V116A8 8 0 0 1 138 124H24A8 8 0 0 1 16 116V98A8 8 0 0 1 24 90Z" fill="#0F766E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M81 124V138" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 138H138A8 8 0 0 1 146 146V164.2A8 8 0 0 1 138 172.2H24A8 8 0 0 1 16 164.2V146A8 8 0 0 1 24 138Z" fill="#EAF5F3" stroke="#0F766E" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 180.2H138A8 8 0 0 1 146 188.2V206.4A8 8 0 0 1 138 214.4H24A8 8 0 0 1 16 206.4V188.2A8 8 0 0 1 24 180.2Z" fill="#EAF5F3" stroke="#0F766E" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M166 90H280A8 8 0 0 1 288 98V116A8 8 0 0 1 280 124H166A8 8 0 0 1 158 116V98A8 8 0 0 1 166 90Z" fill="#0F766E" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M223 124V138" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M166 138H280A8 8 0 0 1 288 146V164.2A8 8 0 0 1 280 172.2H166A8 8 0 0 1 158 164.2V146A8 8 0 0 1 166 138Z" fill="#EAF5F3" stroke="#0F766E" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 90H422A8 8 0 0 1 430 98V116A8 8 0 0 1 422 124H308A8 8 0 0 1 300 116V98A8 8 0 0 1 308 90Z" fill="#2563EB" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M365 124V138" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 138H422A8 8 0 0 1 430 146V164.2A8 8 0 0 1 422 172.2H308A8 8 0 0 1 300 164.2V146A8 8 0 0 1 308 138Z" fill="#EAF5F3" stroke="#2563EB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 180.2H422A8 8 0 0 1 430 188.2V206.4A8 8 0 0 1 422 214.4H308A8 8 0 0 1 300 206.4V188.2A8 8 0 0 1 308 180.2Z" fill="#EAF5F3" stroke="#2563EB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 222.4H422A8 8 0 0 1 430 230.4V248.6A8 8 0 0 1 422 256.6H308A8 8 0 0 1 300 248.6V230.4A8 8 0 0 1 308 222.4Z" fill="#EAF5F3" stroke="#2563EB" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="223" y="26.95">تاريخ المشروع</tspan></text>
+<text font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="152" y="67.55">التأسيس</tspan></text>
+<text font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="365" y="67.55">النمو</tspan></text>
+<text font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="81" y="111.9">٢٠٢٤</tspan></text>
+<text font-size="13" font-weight="400" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="81" y="159.65">فكرة ناشر</tspan></text>
+<text font-size="13" font-weight="400" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="81" y="201.85">النموذج الأول</tspan></text>
+<text font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="223" y="111.9">٢٠٢٥</tspan></text>
+<text font-size="13" font-weight="400" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="223" y="159.65">دعم Mermaid</tspan></text>
+<text font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="365" y="111.9">٢٠٢٦</tspan></text>
+<text font-size="13" font-weight="400" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="365" y="159.65">الإصدار 0.1</tspan></text>
+<text font-size="13" font-weight="400" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="365" y="201.85">دعم الجوال</tspan></text>
+<text font-size="13" font-weight="400" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="365" y="244.05">مخططات جديدة</tspan></text>
+</svg>

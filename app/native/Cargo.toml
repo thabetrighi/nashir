@@ -1,7 +1,7 @@
 [package]
 name = "nashir-native"
 description = "Nashir's NSH native module: exposes the Rust engine (documents, search, Mermaid) and desktop services (file dialogs, launch arguments) to the TSX interface as `nashir/native`."
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 publish = false

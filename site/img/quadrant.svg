@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="566" height="501" viewBox="0 0 566 501" font-family="'Segoe UI', 'IBM Plex Sans Arabic', Tahoma, 'Noto Sans Arabic', sans-serif">
+<title>أولوية الميزات</title>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M348 48H558V258H348Z" fill="#EAF5F3" stroke="#CBD5E1" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M138 48H348V258H138Z" fill="#F6F5F0" stroke="#CBD5E1" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M138 258H348V468H138Z" fill="#EAF5F3" stroke="#CBD5E1" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M348 258H558V468H348Z" fill="#F6F5F0" stroke="#CBD5E1" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M236 111A7 7 0 1 0 250 111A7 7 0 1 0 236 111Z" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M425 132A7 7 0 1 0 439 132A7 7 0 1 0 425 132Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M257 342A7 7 0 1 0 271 342A7 7 0 1 0 257 342Z" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M467 384A7 7 0 1 0 481 384A7 7 0 1 0 467 384Z" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="283" y="26.95">أولوية الميزات</tspan></text>
+<text font-size="13" font-weight="700" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="453" y="69.55">نفّذ الآن</tspan></text>
+<text font-size="13" font-weight="700" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="243" y="69.55">خطّط لها</tspan></text>
+<text font-size="13" font-weight="700" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="243" y="279.55">أجّلها</tspan></text>
+<text font-size="13" font-weight="700" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="453" y="279.55">فكّر ثانية</tspan></text>
+<text font-size="12" font-weight="600" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="243" y="488.6">جهد منخفض</tspan></text>
+<text font-size="12" font-weight="600" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="453" y="488.6">جهد عالٍ</tspan></text>
+<text font-size="12" font-weight="600" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="67" y="444.6">أثر منخفض</tspan></text>
+<text font-size="12" font-weight="600" fill="#64748B" text-anchor="middle" direction="rtl" unicode-bidi="plaintext"><tspan x="67" y="64.6">أثر عالٍ</tspan></text>
+<text font-size="12" font-weight="500" fill="#1F2937" text-anchor="start" direction="rtl" unicode-bidi="plaintext"><tspan x="292.2" y="115.2">البحث</tspan></text>
+<text font-size="12" font-weight="500" fill="#1F2937" text-anchor="start" direction="rtl" unicode-bidi="plaintext"><tspan x="499.92" y="136.2">المخططات</tspan></text>
+<text font-size="12" font-weight="500" fill="#1F2937" text-anchor="start" direction="rtl" unicode-bidi="plaintext"><tspan x="325.68" y="346.2">التصدير</tspan></text>
+<text font-size="12" font-weight="500" fill="#1F2937" text-anchor="start" direction="rtl" unicode-bidi="plaintext"><tspan x="541.92" y="388.2">المكونات</tspan></text>
+</svg>

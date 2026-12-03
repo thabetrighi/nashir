@@ -32,6 +32,8 @@ jobs:
           cp -r site/* public/
           cp brand/logo-mark.svg brand/wordmark.svg brand/social-preview.png public/brand/
           cp brand/png/icon-32.png public/favicon.png
+          cp brand/png/icon-256.png public/apple-touch-icon.png
+          touch public/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

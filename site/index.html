@@ -3,206 +3,629 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ناشر · Nashir — قارئ Markdown أصلي</title>
-  <meta name="description" content="ناشر: قارئ Markdown أصلي وسريع لنظام Windows، بالعربية أولاً، مع دعم RTL حقيقي ومخططات Mermaid، ومحلي بالكامل.">
-  <meta property="og:title" content="Nashir · ناشر">
-  <meta property="og:description" content="A native, fast, Arabic-first Markdown reader. Rust · Native Shell · RTL · Mermaid · Local-first.">
-  <meta property="og:image" content="brand/social-preview.png">
+  <title>ناشر · Nashir — قارئ Markdown أصلي بالعربية أولاً</title>
+  <meta name="description" content="ناشر: قارئ Markdown أصلي وسريع، بالعربية أولاً. RTL حقيقي، مخططات Mermaid تُرسم محلياً، بحث يفهم العربية، ومحلي بالكامل. مجاني ومفتوح المصدر (MIT).">
+  <meta name="theme-color" content="#0F766E">
+  <link rel="canonical" href="https://thabetrighi.github.io/nashir/">
   <link rel="icon" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nashir · ناشر">
+  <meta property="og:title" content="Nashir · ناشر — a native, Arabic-first Markdown reader">
+  <meta property="og:description" content="Real RTL, native Mermaid diagrams, Arabic-aware search, fully local. Rust · Native Shell · MIT.">
+  <meta property="og:url" content="https://thabetrighi.github.io/nashir/">
+  <meta property="og:image" content="https://thabetrighi.github.io/nashir/brand/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Nashir","alternateName":"ناشر","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://thabetrighi.github.io/nashir/","downloadUrl":"https://github.com/thabetrighi/nashir/releases/latest","codeRepository":"https://github.com/thabetrighi/nashir","inLanguage":["ar","en","fr"]}
+  </script>
   <style>
     :root {
-      --page: #FBF8F1; --surface: #FFFFFF; --ink: #1C2127; --soft: #3D4650; --muted: #6B7480;
-      --accent: #0F766E; --accent-strong: #0B5E58; --accent-soft: #E3F2EF; --line: #E6E1D6;
-      --radius: 18px; --shadow: 0 18px 50px rgba(20, 24, 28, .08);
+      color-scheme: light;
+      --page: #FBF8F1; --surface: #FFFFFF; --sunken: #F4F0E6; --ink: #1C2127; --soft: #3D4650; --muted: #66707B;
+      --accent: #0F766E; --accent-strong: #0B5E58; --accent-soft: #E3F2EF; --on-accent: #FFFFFF;
+      --line: #E6E1D6; --good: #15803D; --bad: #B91C1C; --radius: 16px;
+      --shadow: 0 1px 2px rgba(20,24,28,.05), 0 18px 50px rgba(20,24,28,.08);
+      --glass: rgba(251,248,241,.82);
     }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --page: #111316; --surface: #191C20; --ink: #E6E8EB; --soft: #C3C8CE; --muted: #8B939C;
-        --accent: #2DD4BF; --accent-strong: #5EEAD4; --accent-soft: #163532; --line: #2A2F35;
-        --shadow: 0 18px 50px rgba(0, 0, 0, .35);
-      }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111316; --surface: #191C20; --sunken: #14171A; --ink: #E6E8EB; --soft: #C3C8CE; --muted: #8E969F;
+      --accent: #2DD4BF; --accent-strong: #5EEAD4; --accent-soft: #163532; --on-accent: #06201D;
+      --line: #2A2F35; --good: #4ADE80; --bad: #F87171;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 50px rgba(0,0,0,.4);
+      --glass: rgba(17,19,22,.82);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.75 "Segoe UI", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, system-ui, sans-serif; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.75 "Segoe UI", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     a { color: var(--accent); text-decoration: none; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; color: var(--ink); }
-    .brand img { width: 36px; height: 36px; }
-    nav { display: flex; gap: 18px; align-items: center; font-size: 15px; }
-    nav a { color: var(--soft); }
-    .lang { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
-    .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 56px 0 40px; }
-    h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.15; margin: 0 0 18px; letter-spacing: -.01em; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    .skip { position: absolute; inset-inline-start: 12px; top: -60px; background: var(--accent); color: var(--on-accent); padding: 8px 14px; border-radius: 8px; z-index: 50; }
+    .skip:focus { top: 10px; }
+
+    /* header */
+    .top { position: sticky; top: 0; z-index: 20; background: var(--glass); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .top.scrolled { border-color: var(--line); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 20px; color: var(--ink); }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 34px; height: 34px; }
+    nav { display: flex; gap: 22px; align-items: center; font-size: 15px; }
+    nav a.link { color: var(--soft); font-weight: 500; }
+    nav a.link:hover { color: var(--accent); text-decoration: none; }
+    .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; min-height: 36px; padding: 4px 14px; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .chip:hover { border-color: var(--accent); }
+    .icon-btn { width: 36px; padding: 0; justify-content: center; font-size: 16px; }
+
+    /* hero */
+    .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; padding: 64px 0 48px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 14px 4px 12px; margin-bottom: 20px; }
+    h1 { font-size: clamp(36px, 5.2vw, 58px); line-height: 1.18; margin: 0 0 20px; letter-spacing: -.015em; font-weight: 800; }
     h1 em { font-style: normal; color: var(--accent); }
-    .lead { font-size: 19px; color: var(--soft); margin: 0 0 28px; }
-    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-    .btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 12px; padding: 13px 20px; font-weight: 600; font-size: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-strong); }
-    .note { margin-top: 14px; font-size: 14px; color: var(--muted); }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-    .window { overflow: hidden; }
-    .window .bar { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-    .window .bar span.tab { background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 2px 10px; color: var(--ink); }
-    .window .body { padding: 22px 26px; }
-    .window h3 { margin: 0 0 6px; font-size: 22px; }
-    .window p { margin: 0 0 14px; color: var(--soft); font-size: 15px; }
-    .window img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 30px 0 10px; }
-    .feature { padding: 24px; }
-    .feature h3 { margin: 10px 0 6px; font-size: 18px; }
+    .lead { font-size: 19px; color: var(--soft); margin: 0 0 30px; max-width: 34em; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; padding: 13px 22px; min-height: 50px; font-weight: 700; font-size: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-family: inherit; }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+    .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+    .btn small { font-weight: 500; opacity: .85; font-size: 13px; }
+    .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 26px; }
+    .badge { font-size: 12.5px; font-weight: 600; color: var(--soft); border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 2px 11px; direction: ltr; }
+
+    /* the app window illustration */
+    .shot { position: relative; }
+    .win { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; font-size: 13px; line-height: 1.6; }
+    .win .titlebar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--sunken); border-bottom: 1px solid var(--line); }
+    .win .dots { display: flex; gap: 6px; direction: ltr; }
+    .win .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+    .win .tab { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 2px 12px; font-size: 12px; }
+    .win .tab.off { background: transparent; border-color: transparent; color: var(--muted); }
+    .win .main { display: grid; grid-template-columns: 150px 1fr; min-height: 340px; }
+    .win .side { background: var(--sunken); border-inline-end: 1px solid var(--line); padding: 12px 8px; }
+    .win .side b { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; margin: 0 8px 6px; }
+    .win .side div { padding: 3px 8px; border-radius: 6px; color: var(--soft); font-size: 12px; }
+    .win .side div.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .win .page { padding: 16px 20px; }
+    .win h4 { margin: 0 0 6px; font-size: 17px; }
+    .win p { margin: 0 0 8px; color: var(--soft); }
+    .win ul { margin: 0 0 10px; padding-inline-start: 22px; color: var(--soft); }
+    .win code { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--sunken); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; direction: ltr; unicode-bidi: isolate; }
+    .win .mini { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px; }
+    .win .mini img { display: block; width: 100%; height: auto; }
+    .float { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .float.a { inset-inline-end: -14px; bottom: -18px; }
+    .float.b { inset-inline-start: 28px; top: -20px; }
+    .ok { color: var(--good); }
+
+    /* stats */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .stat { padding: 22px 12px; text-align: center; border-inline-start: 1px solid var(--line); }
+    .stat:first-child { border-inline-start: 0; }
+    .stat strong { display: block; font-size: 30px; line-height: 1.2; color: var(--accent); }
+    .stat span { font-size: 14px; color: var(--muted); }
+
+    section { padding-top: 84px; }
+    section h2 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.25; margin: 0 0 12px; letter-spacing: -.01em; }
+    .sub { color: var(--soft); margin: 0 0 32px; max-width: 42em; font-size: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature { padding: 26px; transition: transform .18s, box-shadow .18s, border-color .18s; }
+    .feature:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+    .feature h3 { margin: 14px 0 6px; font-size: 18px; }
     .feature p { margin: 0; color: var(--soft); font-size: 15px; }
-    .icon { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
-    section h2 { font-size: 30px; margin: 64px 0 10px; }
-    section > p.sub { color: var(--soft); margin: 0 0 24px; }
-    .diagrams { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
-    .diagrams figure { margin: 0; padding: 16px; }
-    .diagrams img { width: 100%; height: auto; }
-    .diagrams figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+
+    /* RTL showcase */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .compare .card { padding: 22px 24px; }
+    .compare h3 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .compare .tag { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 0 10px; }
+    .tag.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+    .tag.good { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+    .compare ul { margin: 14px 0 0; padding: 0 22px; }
+    .compare li { padding: 2px 0; }
+    .compare .wrongdir { direction: ltr; text-align: right; }
+    .compare .rightdir { direction: rtl; }
+
+    /* diagrams */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs button { font: inherit; font-size: 14.5px; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--soft); border-radius: 999px; min-height: 38px; padding: 4px 16px; cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .stage { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; align-items: stretch; }
+    .stage pre { margin: 0; padding: 20px; direction: ltr; text-align: left; overflow: auto; font: 13.5px/1.7 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--soft); background: var(--surface); }
+    .stage .view { padding: 18px; display: grid; place-items: center; background: var(--surface); min-height: 280px; }
+    .stage .view img { max-width: 100%; max-height: 460px; height: auto; }
+    .cap { font-size: 13px; color: var(--muted); margin: 10px 4px 0; }
+
+    /* download */
+    .dl { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+    .dl .card { padding: 26px; }
+    .dl h3 { margin: 0 0 4px; font-size: 20px; }
+    .ver { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); margin-bottom: 18px; direction: ltr; }
+    .ver b { color: var(--accent); }
+    .assets { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .assets li a { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--page); }
+    .assets li a:hover { border-color: var(--accent); text-decoration: none; }
+    .assets .name { font-weight: 700; }
+    .assets .meta { font-size: 13px; color: var(--muted); direction: ltr; overflow-wrap: anywhere; text-align: end; }
+    .hero > *, .dl > *, .two > *, .stage > *, .compare > * { min-width: 0; }
+    .assets .tagx { font-size: 11.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-inline-start: 8px; }
+    ol.steps { margin: 0; padding-inline-start: 22px; color: var(--soft); }
+    ol.steps li { margin-bottom: 8px; }
+    .cmd { display: flex; align-items: center; gap: 10px; direction: ltr; background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 14px; font: 13px ui-monospace, "Cascadia Code", Consolas, monospace; margin-top: 14px; }
+    .cmd code { flex: 1; overflow-x: auto; white-space: nowrap; }
+    .cmd button { font: 600 12px system-ui; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
-    td, th { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: start; }
-    kbd { font: 13px "Segoe UI", system-ui; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; background: var(--surface); direction: ltr; display: inline-block; }
-    .privacy { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 28px; margin-top: 56px; }
-    .privacy .shield { font-size: 34px; }
-    footer { padding: 48px 0 60px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-    [data-lang] { display: none; }
-    html[lang="ar"] [data-lang="ar"], html[lang="en"] [data-lang="en"] { display: revert; }
-    @media (max-width: 860px) {
-      .hero, .diagrams { grid-template-columns: 1fr; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: start; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+    .yes { color: var(--good); font-weight: 700; }
+    .soon { color: var(--muted); }
+    kbd { font: 12.5px system-ui; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; background: var(--surface); direction: ltr; display: inline-block; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    details { border-bottom: 1px solid var(--line); padding: 4px 0; }
+    details:first-of-type { border-top: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 700; padding: 16px 4px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent); font-size: 22px; line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details p { margin: 0 4px 18px; color: var(--soft); max-width: 46em; }
+
+    .final { text-align: center; padding: 56px 28px; margin-top: 84px; background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
+    .final h2 { margin-bottom: 8px; }
+    .final .cta { justify-content: center; margin-top: 22px; }
+
+    footer { padding: 48px 0 64px; color: var(--muted); font-size: 14px; }
+    footer .cols { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 18px; border-top: 1px solid var(--line); padding-top: 28px; }
+    footer nav { gap: 18px; flex-wrap: wrap; }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); }
+
+    [data-lang] { display: none !important; }
+    html[lang="ar"] [data-lang="ar"], html[lang="en"] [data-lang="en"] { display: revert !important; }
+
+    @media (max-width: 960px) {
+      .hero, .stage, .dl, .compare, .two { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr 1fr; }
+      .hero { padding-top: 36px; gap: 40px; }
+      .float { display: none; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 16px; }
+      nav a.link { display: none; }
       .features { grid-template-columns: 1fr; }
-      nav a { display: none; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat:nth-child(3) { border-inline-start: 0; }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .win .main { grid-template-columns: 1fr; }
+      .win .side { display: none; }
+      section { padding-top: 64px; }
+      .assets li a { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .assets .meta { text-align: start; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="#"><img src="brand/logo-mark.svg" alt=""><span data-lang="ar">ناشر</span><span data-lang="en">Nashir</span></a>
-      <nav>
-        <a href="#features"><span data-lang="ar">المزايا</span><span data-lang="en">Features</span></a>
-        <a href="#diagrams"><span data-lang="ar">المخططات</span><span data-lang="en">Diagrams</span></a>
-        <a href="https://github.com/thabetrighi/nashir">GitHub</a>
-        <button class="lang" id="lang" type="button">English</button>
-      </nav>
-    </header>
+  <a class="skip" href="#main"><span data-lang="ar">تخطَّ إلى المحتوى</span><span data-lang="en">Skip to content</span></a>
 
-    <main>
+  <header class="top" id="top">
+    <div class="wrap">
+      <a class="brand" href="#"><img src="brand/logo-mark.svg" alt=""><span data-lang="ar">ناشر</span><span data-lang="en">Nashir</span></a>
+      <nav aria-label="Main">
+        <a class="link" href="#features"><span data-lang="ar">المزايا</span><span data-lang="en">Features</span></a>
+        <a class="link" href="#rtl"><span data-lang="ar">الاتجاه</span><span data-lang="en">Direction</span></a>
+        <a class="link" href="#diagrams"><span data-lang="ar">المخططات</span><span data-lang="en">Diagrams</span></a>
+        <a class="link" href="#download"><span data-lang="ar">التنزيل</span><span data-lang="en">Download</span></a>
+        <a class="link" href="#faq"><span data-lang="ar">أسئلة</span><span data-lang="en">FAQ</span></a>
+        <a class="link" href="https://github.com/thabetrighi/nashir">GitHub</a>
+        <button class="chip icon-btn" id="theme" type="button" aria-label="Theme">◐</button>
+        <button class="chip" id="lang" type="button">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
       <div class="hero">
         <div>
+          <span class="eyebrow">● <span data-lang="ar">مفتوح المصدر · MIT · <span id="ver-pill">v0.2.0</span></span><span data-lang="en">Open source · MIT · <span id="ver-pill-en">v0.2.0</span></span></span>
           <h1 data-lang="ar">اقرأ Markdown <em>بالعربية</em>، كما ينبغي أن يُقرأ.</h1>
           <h1 data-lang="en">Read Markdown <em>in Arabic</em>, the way it should read.</h1>
-          <p class="lead" data-lang="ar">ناشر قارئ مستندات أصلي وسريع لنظام Windows. اتجاه حقيقي من اليمين إلى اليسار، ومخططات Mermaid تُرسم محلياً، وبحث يفهم العربية، وكل ذلك دون أن تغادر ملفاتك جهازك.</p>
-          <p class="lead" data-lang="en">Nashir is a native, fast document reader for Windows. True right-to-left layout, Mermaid diagrams drawn locally, Arabic-aware search — and your files never leave your device.</p>
+          <p class="lead" data-lang="ar">ناشر قارئ مستندات أصلي وسريع. اتجاه حقيقي من اليمين إلى اليسار، ومخططات Mermaid تُرسم محلياً، وبحث يفهم العربية، وكل ذلك دون أن تغادر ملفاتك جهازك.</p>
+          <p class="lead" data-lang="en">Nashir is a native, fast document reader. True right-to-left layout, Mermaid diagrams drawn locally, Arabic-aware search — and your files never leave your device.</p>
           <div class="cta">
-            <a class="btn primary" href="https://github.com/thabetrighi/nashir/releases/latest">
-              <span data-lang="ar">تنزيل لنظام Windows</span><span data-lang="en">Download for Windows</span>
+            <a class="btn primary" id="cta-download" href="https://github.com/thabetrighi/nashir/releases/latest">
+              <span data-lang="ar">⤓ تنزيل لنظام Windows</span><span data-lang="en">⤓ Download for Windows</span>
             </a>
             <a class="btn" href="https://github.com/thabetrighi/nashir">
-              <span data-lang="ar">الشيفرة المصدرية</span><span data-lang="en">Source code</span>
+              <span data-lang="ar">★ على GitHub</span><span data-lang="en">★ Star on GitHub</span>
             </a>
           </div>
-          <p class="note" data-lang="ar">Windows 10 (1809) و11 · مثبّت ونسخة محمولة · مجاني ومفتوح المصدر</p>
-          <p class="note" data-lang="en">Windows 10 (1809) and 11 · Installer and portable · Free and open source</p>
-        </div>
-        <div class="card window" aria-label="Nashir">
-          <div class="bar"><span class="tab">دليل.md</span><span>README.md</span></div>
-          <div class="body">
-            <h3>كيف يعمل ناشر</h3>
-            <p>يُحلَّل المستند في Rust ويُعرض بمكوّنات النظام الأصلية، قسماً بقسم.</p>
-            <img src="img/flow-ar.svg" alt="مخطط تدفق بالعربية رسمه محرك ناشر">
+          <p class="note" data-lang="ar">Windows 10 (1809) و11 · مثبّت ونسخة محمولة · مجاني دائماً</p>
+          <p class="note" data-lang="en">Windows 10 (1809) and 11 · Installer and portable · Free forever</p>
+          <div class="badges" aria-label="Technology">
+            <span class="badge">Rust</span><span class="badge">Native Shell 0.8</span><span class="badge">Direct2D · DirectWrite</span><span class="badge">No Electron</span>
           </div>
+        </div>
+
+        <div class="shot" aria-hidden="true">
+          <div class="win">
+            <div class="titlebar">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="tab">دليل.md</span><span class="tab off">README.md</span>
+            </div>
+            <div class="main">
+              <div class="side">
+                <b>المحتويات</b>
+                <div class="on">خطة الميزانية</div>
+                <div>المراحل</div>
+                <div>المخططات</div>
+                <div>المراجع</div>
+              </div>
+              <div class="page" dir="rtl">
+                <h4>خطة الميزانية</h4>
+                <p>الوضع الحالي حسب <code>plan.amount</code> لكل بند:</p>
+                <ul>
+                  <li>خطة صارمة: التجاوز = خطأ</li>
+                  <li>استرشادية: تحذير فقط</li>
+                  <li>غير محددة: بلا سقف</li>
+                </ul>
+                <div class="mini">
+                  <picture>
+                    <source srcset="img/flow-ar-dark.svg" media="(prefers-color-scheme: dark)">
+                    <img src="img/flow-ar.svg" alt="">
+                  </picture>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="float a"><span class="ok">✓</span><span data-lang="ar">رُسم محلياً بلا متصفح</span><span data-lang="en">Drawn locally, no browser</span></div>
+          <div class="float b"><span class="ok">✓</span><span data-lang="ar">القوائم تتبع اتجاهها</span><span data-lang="en">Lists follow their direction</span></div>
         </div>
       </div>
 
+      <div class="stats">
+        <div class="stat"><strong>13</strong><span data-lang="ar">نوعاً من المخططات</span><span data-lang="en">diagram types</span></div>
+        <div class="stat"><strong>3</strong><span data-lang="ar">لغات للواجهة</span><span data-lang="en">interface languages</span></div>
+        <div class="stat"><strong>0</strong><span data-lang="ar">تتبّع أو حسابات</span><span data-lang="en">tracking or accounts</span></div>
+        <div class="stat"><strong>10 MB</strong><span data-lang="ar">تُفتح في ثوانٍ</span><span data-lang="en">opens in seconds</span></div>
+      </div>
+
       <section id="features">
+        <h2 data-lang="ar">كل ما يحتاجه القارئ الجاد</h2><h2 data-lang="en">Everything a serious reader needs</h2>
+        <p class="sub" data-lang="ar">بُني ناشر للقراءة: سريع وهادئ، ويحترم لغتك وملفاتك.</p>
+        <p class="sub" data-lang="en">Built for reading: fast, calm, and respectful of your language and your files.</p>
         <div class="features">
-          <div class="card feature"><div class="icon">ع</div>
+          <div class="card feature"><div class="ico">ع</div>
             <h3 data-lang="ar">RTL حقيقي</h3><h3 data-lang="en">Real RTL</h3>
-            <p data-lang="ar">اكتشاف تلقائي للاتجاه لكل قسم، وفقرات مختلطة عربية وإنجليزية، وأكواد ومسارات وأرقام تبقى سليمة.</p>
-            <p data-lang="en">Direction detected per section, mixed Arabic and English paragraphs, and code, paths and numbers that stay intact.</p>
+            <p data-lang="ar">اتجاه تلقائي لكل قسم وكل قائمة وجدول واقتباس، وفقرات مختلطة، وأكواد ومسارات وأرقام تبقى سليمة.</p>
+            <p data-lang="en">Direction per section, list, table and quote; mixed paragraphs; code, paths and numbers stay intact.</p>
           </div>
-          <div class="card feature"><div class="icon">⚡</div>
-            <h3 data-lang="ar">سريع مع الملفات الكبيرة</h3><h3 data-lang="en">Fast on large files</h3>
-            <p data-lang="ar">قائمة افتراضية تعرض ما يظهر فقط؛ مستند 10 ميغابايت يُفتح في ثوانٍ دون تجميد الواجهة.</p>
-            <p data-lang="en">A virtualized list renders only what is visible; a 10 MB document opens in seconds without freezing.</p>
-          </div>
-          <div class="card feature"><div class="icon">⌕</div>
+          <div class="card feature"><div class="ico">⌕</div>
             <h3 data-lang="ar">بحث يفهم العربية</h3><h3 data-lang="en">Arabic-aware search</h3>
-            <p data-lang="ar">يتجاهل التشكيل والتطويل واختلاف الهمزات والتاء المربوطة، مع مقتطفات وتمييز للنتائج.</p>
-            <p data-lang="en">Ignores diacritics, tatweel, hamza and taa-marbuta variants, with snippets and highlighted results.</p>
+            <p data-lang="ar">يتجاهل التشكيل والتطويل والهمزات والتاء المربوطة، مع عدّاد ومقتطفات وتمييز.</p>
+            <p data-lang="en">Ignores diacritics, tatweel, hamza and taa-marbuta variants, with counts, snippets and highlights.</p>
           </div>
-          <div class="card feature"><div class="icon">◇</div>
+          <div class="card feature"><div class="ico">◇</div>
             <h3 data-lang="ar">Mermaid محلياً</h3><h3 data-lang="en">Native Mermaid</h3>
-            <p data-lang="ar">ثلاثة عشر نوعاً من المخططات تُرسم بمحرك Rust دون متصفح، مع نص عربي وتكبير وتصدير SVG.</p>
-            <p data-lang="en">Ten diagram types laid out by a Rust engine — no browser — with Arabic labels, zoom and SVG export.</p>
+            <p data-lang="ar">13 نوعاً يرسمها محرك Rust دون متصفح، بنص عربي وألوان classDef وتكبير وتصدير SVG.</p>
+            <p data-lang="en">13 types laid out by a Rust engine — no browser — with Arabic labels, classDef colors, zoom and SVG export.</p>
           </div>
-          <div class="card feature"><div class="icon">☰</div>
+          <div class="card feature"><div class="ico">⚡</div>
+            <h3 data-lang="ar">سريع مع الملفات الكبيرة</h3><h3 data-lang="en">Fast on large files</h3>
+            <p data-lang="ar">قائمة افتراضية تعرض ما يظهر فقط؛ التحليل والبحث في خيوط خلفية دون تجميد.</p>
+            <p data-lang="en">A virtualized list renders only what's visible; parsing and search run on background threads.</p>
+          </div>
+          <div class="card feature"><div class="ico">☰</div>
             <h3 data-lang="ar">تنقل مريح</h3><h3 data-lang="en">Easy navigation</h3>
-            <p data-lang="ar">محتويات تلقائية مع إبراز القسم الحالي، وتبويبات مثبتة، وإشارات، واستعادة الجلسة وموضع القراءة.</p>
-            <p data-lang="en">Automatic outline with the current section highlighted, pinned tabs, bookmarks, restored sessions and positions.</p>
+            <p data-lang="ar">محتويات تلقائية، تبويبات مثبّتة، إشارات، واستعادة الجلسة وموضع القراءة. على الشاشات الضيقة تصير المحتويات درجاً.</p>
+            <p data-lang="en">Automatic outline, pinned tabs, bookmarks, restored sessions. On narrow screens the outline becomes a drawer.</p>
           </div>
-          <div class="card feature"><div class="icon">Aa</div>
+          <div class="card feature"><div class="ico">Aa</div>
             <h3 data-lang="ar">قراءة على مقاسك</h3><h3 data-lang="en">Reading, your way</h3>
-            <p data-lang="ar">حجم الخط والتباعد وعرض النص والخطوط، وسمات فاتحة وورقية وداكنة، ووضع قراءة مريح.</p>
-            <p data-lang="en">Text size, spacing, measure and fonts; light, paper and dark themes; a comfort reading mode.</p>
+            <p data-lang="ar">الخط والتباعد والعرض، وسمات فاتحة وورقية وداكنة، ووضع مريح، وفتح مكبّر أو بملء الشاشة.</p>
+            <p data-lang="en">Fonts, spacing and measure; light, paper and dark themes; comfort mode; open maximized or full screen.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="rtl">
+        <h2 data-lang="ar">الاتجاه الصحيح، حتى داخل القوائم</h2><h2 data-lang="en">The right direction, even inside lists</h2>
+        <p class="sub" data-lang="ar">أغلب القرّاء يضبطون اتجاه الصفحة كلها فتنقلب نقاط القوائم العربية. ناشر يقرر الاتجاه لكل كتلة.</p>
+        <p class="sub" data-lang="en">Most readers pick one direction for the whole page, so Arabic lists end up with their bullets on the wrong side. Nashir decides per block.</p>
+        <div class="compare">
+          <div class="card">
+            <h3><span class="tag bad">✕</span><span data-lang="ar">قارئ عادي</span><span data-lang="en">A typical reader</span></h3>
+            <ul class="wrongdir"><li>خطة صارمة: التجاوز = خطأ</li><li>استرشادية: تحذير</li><li>غير محددة: بلا سقف</li></ul>
+          </div>
+          <div class="card">
+            <h3><span class="tag good">✓</span><span data-lang="ar">ناشر</span><span data-lang="en">Nashir</span></h3>
+            <ul class="rightdir"><li>خطة صارمة: التجاوز = خطأ</li><li>استرشادية: تحذير</li><li>غير محددة: بلا سقف</li></ul>
           </div>
         </div>
       </section>
 
       <section id="diagrams">
         <h2 data-lang="ar">مخططات تُرسم محلياً</h2><h2 data-lang="en">Diagrams, drawn locally</h2>
-        <p class="sub" data-lang="ar">هذه الرسوم أنتجها محرك ناشر نفسه من شيفرة Mermaid — لا خدمة خارجية ولا متصفح.</p>
-        <p class="sub" data-lang="en">These drawings were produced by Nashir's own engine from Mermaid source — no external service, no browser.</p>
-        <div class="diagrams">
-          <figure class="card"><img src="img/flow-ar.svg" alt="Flowchart"><figcaption>flowchart LR</figcaption></figure>
-          <figure class="card"><img src="img/sequence.svg" alt="Sequence diagram"><figcaption>sequenceDiagram</figcaption></figure>
+        <p class="sub" data-lang="ar">هذه الرسوم أنتجها محرك ناشر نفسه من شيفرة Mermaid المعروضة بجانبها — لا خدمة خارجية ولا متصفح.</p>
+        <p class="sub" data-lang="en">These drawings were produced by Nashir's own engine from the Mermaid source beside them — no external service, no browser.</p>
+        <div class="tabs" role="tablist" id="dtabs"></div>
+        <div class="stage">
+          <pre class="card" id="dsrc" tabindex="0"></pre>
+          <div class="card view"><picture id="dpic"><img id="dimg" alt=""></picture></div>
         </div>
+        <p class="cap" data-lang="ar">يدعم أيضاً: Class وState وER وGantt وPie وMindmap وGit Graph وJourney.</p>
+        <p class="cap" data-lang="en">Also supported: class, state, ER, Gantt, pie, mindmap, git graph and journey.</p>
       </section>
 
-      <section>
-        <h2 data-lang="ar">اختصارات لوحة المفاتيح</h2><h2 data-lang="en">Keyboard shortcuts</h2>
-        <div class="card" style="padding: 8px 10px">
+      <section id="download">
+        <h2 data-lang="ar">نزّل ناشر</h2><h2 data-lang="en">Get Nashir</h2>
+        <p class="sub" data-lang="ar">مجاني بالكامل. تُبنى الإصدارات تلقائياً على GitHub ومعها مجاميع SHA-256.</p>
+        <p class="sub" data-lang="en">Completely free. Releases are built automatically on GitHub, with SHA-256 checksums.</p>
+        <div class="dl">
+          <div class="card">
+            <h3 data-lang="ar">أحدث إصدار</h3><h3 data-lang="en">Latest release</h3>
+            <div class="ver"><b id="ver">…</b><span id="ver-date"></span><a id="ver-notes" href="https://github.com/thabetrighi/nashir/releases/latest"><span data-lang="ar">ما الجديد</span><span data-lang="en">What's new</span></a></div>
+            <ul class="assets" id="assets">
+              <li><a href="https://github.com/thabetrighi/nashir/releases/latest"><span class="name"><span data-lang="ar">صفحة الإصدارات على GitHub</span><span data-lang="en">Releases on GitHub</span></span><span class="meta">↗</span></a></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 data-lang="ar">التثبيت</h3><h3 data-lang="en">Install</h3>
+            <ol class="steps" style="margin-top:12px">
+              <li data-lang="ar">نزّل <b>setup.exe</b> وشغّله، أو فك ضغط النسخة المحمولة.</li>
+              <li data-lang="en">Download <b>setup.exe</b> and run it, or unzip the portable build.</li>
+              <li data-lang="ar">قد يحذّرك SmartScreen لأن الملف غير موقّع بعد: اختر «مزيد من المعلومات» ثم «تشغيل على أي حال».</li>
+              <li data-lang="en">SmartScreen may warn because the file isn't signed yet: choose “More info”, then “Run anyway”.</li>
+              <li data-lang="ar">افتح أي ملف <code>.md</code> بالنقر المزدوج.</li>
+              <li data-lang="en">Open any <code>.md</code> file by double-clicking it.</li>
+            </ol>
+            <div class="cmd"><code>certutil -hashfile Nashir-setup.exe SHA256</code><button type="button" id="copy">Copy</button></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px; padding: 6px 10px">
           <table>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td data-lang="ar">فتح مستند</td><td data-lang="en">Open a document</td></tr>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td data-lang="ar">البحث</td><td data-lang="en">Search</td></tr>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>+</kbd> / <kbd>−</kbd> / <kbd>0</kbd></td><td data-lang="ar">حجم الخط</td><td data-lang="en">Text size</td></tr>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td><td data-lang="ar">المستند التالي</td><td data-lang="en">Next document</td></tr>
-            <tr><td><kbd>Ctrl</kbd> + <kbd>W</kbd></td><td data-lang="ar">إغلاق المستند</td><td data-lang="en">Close document</td></tr>
-            <tr><td><kbd>F11</kbd></td><td data-lang="ar">ملء الشاشة</td><td data-lang="en">Full screen</td></tr>
+            <tr><th data-lang="ar">المنصة</th><th data-lang="en">Platform</th><th data-lang="ar">الحالة</th><th data-lang="en">Status</th></tr>
+            <tr><td>Windows 10 / 11 (x64)</td><td class="yes" data-lang="ar">مدعومة رسمياً</td><td class="yes" data-lang="en">Officially supported</td></tr>
+            <tr><td>macOS 14+ (Apple silicon)</td><td class="soon" data-lang="ar">تجريبية</td><td class="soon" data-lang="en">Experimental</td></tr>
+            <tr><td>Linux (GTK 4.14+)</td><td class="soon" data-lang="ar">تجريبية، قيد العمل</td><td class="soon" data-lang="en">Experimental, in progress</td></tr>
+            <tr><td>Android · iOS</td><td class="soon" data-lang="ar">التخطيط جاهز، البناء لم يُتحقق منه بعد</td><td class="soon" data-lang="en">Layout ready, builds not yet verified</td></tr>
           </table>
         </div>
       </section>
 
-      <div class="card privacy">
-        <div class="shield">🛡️</div>
-        <div>
-          <strong data-lang="ar">محلي بالكامل.</strong><strong data-lang="en">Fully local.</strong>
-          <span data-lang="ar">لا حساب، ولا تتبّع أو تحليلات، ولا رفع للمستندات. الصور البعيدة لا تُحمَّل إلا بإذنك.</span>
-          <span data-lang="en">No account, no tracking or analytics, no uploads. Remote images load only when you allow them.</span>
+      <section>
+        <div class="two">
+          <div>
+            <h2 data-lang="ar">اختصارات لوحة المفاتيح</h2><h2 data-lang="en">Keyboard shortcuts</h2>
+            <div class="card" style="padding: 6px 10px">
+              <table>
+                <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td data-lang="ar">فتح مستند</td><td data-lang="en">Open a document</td></tr>
+                <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td data-lang="ar">البحث</td><td data-lang="en">Search</td></tr>
+                <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td data-lang="ar">المحتويات</td><td data-lang="en">Outline</td></tr>
+                <tr><td><kbd>Ctrl</kbd> + <kbd>D</kbd></td><td data-lang="ar">إشارة للعنوان</td><td data-lang="en">Bookmark heading</td></tr>
+                <tr><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td><td data-lang="ar">المستند التالي</td><td data-lang="en">Next document</td></tr>
+                <tr><td><kbd>F11</kbd></td><td data-lang="ar">ملء الشاشة</td><td data-lang="en">Full screen</td></tr>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h2 data-lang="ar">محلي بالكامل</h2><h2 data-lang="en">Fully local</h2>
+            <div class="card" style="padding: 24px">
+              <p style="margin:0 0 12px" data-lang="ar">لا حساب، ولا تتبّع أو تحليلات، ولا رفع للمستندات. الصور البعيدة لا تُحمَّل إلا بإذنك، والإعدادات تُحفظ على جهازك فقط.</p>
+              <p style="margin:0 0 12px" data-lang="en">No account, no tracking or analytics, no uploads. Remote images load only when you allow them, and settings stay on your device.</p>
+              <p style="margin:0;color:var(--muted);font-size:15px" data-lang="ar">الشيفرة مفتوحة، فيمكنك التحقق بنفسك.</p>
+              <p style="margin:0;color:var(--muted);font-size:15px" data-lang="en">The code is open, so you can check for yourself.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2 data-lang="ar">أسئلة شائعة</h2><h2 data-lang="en">Questions</h2>
+        <details><summary><span data-lang="ar">هل ناشر محرر؟</span><span data-lang="en">Is Nashir an editor?</span></summary>
+          <p data-lang="ar">لا. ناشر قارئ: يعرض المستندات بدقة وسرعة. التحرير مخطط له لاحقاً (انظر خارطة الطريق).</p>
+          <p data-lang="en">No. Nashir is a reader: it shows documents accurately and quickly. Editing is on the roadmap.</p></details>
+        <details><summary><span data-lang="ar">لماذا ليس Electron أو متصفحاً مدمجاً؟</span><span data-lang="en">Why not Electron or an embedded browser?</span></summary>
+          <p data-lang="ar">ناشر مبني على Native Shell بنواة Rust ومكوّنات نظام أصلية، فيبدأ بسرعة ويستهلك ذاكرة أقل، ونصوصه العربية تُشكَّل بمحرك نصوص النظام نفسه.</p>
+          <p data-lang="en">Nashir is built on Native Shell with a Rust core and native system components, so it starts fast, uses less memory, and shapes Arabic with the system's own text engine.</p></details>
+        <details><summary><span data-lang="ar">هل تعمل مخططات Mermaid دون إنترنت؟</span><span data-lang="en">Do Mermaid diagrams work offline?</span></summary>
+          <p data-lang="ar">نعم. يرسمها محرك Rust مدمج في التطبيق. يغطي 13 نوعاً؛ وما لا يدعمه يُعرض كمصدر مع رسالة واضحة.</p>
+          <p data-lang="en">Yes. A Rust engine inside the app draws them. It covers 13 types; anything else is shown as source with a clear message.</p></details>
+        <details><summary><span data-lang="ar">لماذا يحذّرني SmartScreen؟</span><span data-lang="en">Why does SmartScreen warn me?</span></summary>
+          <p data-lang="ar">الإصدارات غير موقّعة برقم Authenticode حتى الآن، فيحذّر Windows من أي برنامج جديد. يمكنك مقارنة SHA-256 بالمنشور مع الإصدار، والشيفرة كاملة مفتوحة.</p>
+          <p data-lang="en">Releases aren't Authenticode-signed yet, so Windows warns about any new program. You can compare SHA-256 with the published value, and all the code is open.</p></details>
+        <details><summary><span data-lang="ar">كيف أساهم؟</span><span data-lang="en">How can I contribute?</span></summary>
+          <p data-lang="ar">الترجمة وميزات Mermaid والاختبارات والتوثيق كلها بداية جيدة، ولا تحتاج Windows لمعظمها. راجع CONTRIBUTING على GitHub.</p>
+          <p data-lang="en">Translations, Mermaid features, tests and docs are all good first steps, and most need no Windows. See CONTRIBUTING on GitHub.</p></details>
+      </section>
+
+      <div class="card final">
+        <h2 data-lang="ar">جرّب القراءة كما يجب</h2><h2 data-lang="en">Read the way it should be</h2>
+        <p class="sub" style="margin:0 auto" data-lang="ar">ثوانٍ للتثبيت، وملفاتك تبقى عندك.</p>
+        <p class="sub" style="margin:0 auto" data-lang="en">Seconds to install, and your files stay with you.</p>
+        <div class="cta">
+          <a class="btn primary" href="#download"><span data-lang="ar">⤓ تنزيل</span><span data-lang="en">⤓ Download</span></a>
+          <a class="btn" href="https://github.com/thabetrighi/nashir/issues/new/choose"><span data-lang="ar">اقتراح ميزة</span><span data-lang="en">Suggest a feature</span></a>
         </div>
       </div>
-    </main>
+    </div>
+  </main>
 
-    <footer>
-      <span>© Nashir contributors · MIT</span>
-      <span><a href="https://nsh.dev">Built with Native Shell</a> · <a href="https://github.com/thabetrighi/nashir/blob/main/CHANGELOG.md">Changelog</a></span>
-    </footer>
-  </div>
+  <footer>
+    <div class="wrap">
+      <div class="cols">
+        <span>© Nashir contributors · <a href="https://github.com/thabetrighi/nashir/blob/main/LICENSE">MIT</a></span>
+        <nav aria-label="Footer">
+          <a href="https://github.com/thabetrighi/nashir">GitHub</a>
+          <a href="https://github.com/thabetrighi/nashir/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/thabetrighi/nashir/tree/main/docs">Docs</a>
+          <a href="https://github.com/thabetrighi/nashir/blob/main/SECURITY.md">Security</a>
+          <a href="https://nsh.dev">Built with Native Shell</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
   <script>
     (function () {
       var html = document.documentElement;
-      var button = document.getElementById("lang");
-      function apply(lang) {
-        html.lang = lang;
-        html.dir = lang === "ar" ? "rtl" : "ltr";
-        button.textContent = lang === "ar" ? "English" : "العربية";
-        try { localStorage.setItem("nashir.lang", lang); } catch (e) {}
+      var $ = function (id) { return document.getElementById(id); };
+      var safe = function (f) { try { return f(); } catch (e) { return null; } };
+
+      /* language */
+      var langBtn = $("lang");
+      function setLang(l) {
+        html.lang = l; html.dir = l === "ar" ? "rtl" : "ltr";
+        langBtn.textContent = l === "ar" ? "English" : "العربية";
+        safe(function () { localStorage.setItem("nashir.lang", l); });
+        renderDiagram();
       }
-      var saved = null;
-      try { saved = localStorage.getItem("nashir.lang"); } catch (e) {}
-      apply(saved === "en" ? "en" : "ar");
-      button.addEventListener("click", function () { apply(html.lang === "ar" ? "en" : "ar"); });
+      var saved = safe(function () { return localStorage.getItem("nashir.lang"); });
+      var guess = saved || ((navigator.language || "ar").toLowerCase().indexOf("ar") === 0 ? "ar" : "en");
+      langBtn.addEventListener("click", function () { setLang(html.lang === "ar" ? "en" : "ar"); });
+
+      /* theme */
+      var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      function theme() { return html.getAttribute("data-theme") || (mq && mq.matches ? "dark" : "light"); }
+      function setTheme(t) { html.setAttribute("data-theme", t); safe(function () { localStorage.setItem("nashir.theme", t); }); renderDiagram(); }
+      var st = safe(function () { return localStorage.getItem("nashir.theme"); });
+      if (st === "dark" || st === "light") html.setAttribute("data-theme", st);
+      else if (mq && mq.matches) html.setAttribute("data-theme", "dark");
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!safe(function () { return localStorage.getItem("nashir.theme"); })) { html.setAttribute("data-theme", e.matches ? "dark" : "light"); renderDiagram(); } });
+      $("theme").addEventListener("click", function () { setTheme(theme() === "dark" ? "light" : "dark"); });
+
+      /* header shadow */
+      var top = $("top");
+      function onScroll() { top.classList.toggle("scrolled", window.scrollY > 8); }
+      window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+      /* diagram gallery */
+      var diagrams = [
+        {
+          "id": "flow-ar",
+          "name": {
+            "ar": "Flowchart",
+            "en": "Flowchart"
+          },
+          "src": "flowchart LR\n    A[فتح الملف] --> B{ملف Markdown؟}\n    B -->|نعم| C[تحليل في Rust]\n    B -->|لا| D[رسالة واضحة]\n    C --> E[أقسام ومحتويات]\n    E --> F[عرض أصلي]"
+        },
+        {
+          "id": "styled-flow",
+          "name": {
+            "ar": "ألوان classDef",
+            "en": "classDef colors"
+          },
+          "src": "flowchart LR\n    A[Start]:::good --> B{Valid?}\n    B -- yes --> C[Render]:::good\n    B -- no --> D[Show error]:::bad\n    classDef good fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b\n    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-dasharray: 5 3,color:#7f1d1d\n    style B fill:#fef3c7,stroke:#d97706"
+        },
+        {
+          "id": "sequence",
+          "name": {
+            "ar": "Sequence",
+            "en": "Sequence"
+          },
+          "src": "sequenceDiagram\n    actor U as القارئ\n    participant N as ناشر\n    participant R as نواة Rust\n    U->>N: فتح مستند\n    N->>R: قراءة وتحليل\n    R-->>N: الأقسام والمحتويات\n    N-->>U: عرض المستند\n    loop كل ثانيتين\n        N->>R: هل تغيّر الملف؟\n    end"
+        },
+        {
+          "id": "timeline",
+          "name": {
+            "ar": "Timeline",
+            "en": "Timeline"
+          },
+          "src": "timeline\n    title تاريخ المشروع\n    section التأسيس\n        ٢٠٢٤ : فكرة ناشر : النموذج الأول\n        ٢٠٢٥ : دعم Mermaid\n    section النمو\n        ٢٠٢٦ : الإصدار 0.1 : دعم الجوال : مخططات جديدة"
+        },
+        {
+          "id": "quadrant",
+          "name": {
+            "ar": "Quadrant",
+            "en": "Quadrant"
+          },
+          "src": "quadrantChart\n    title أولوية الميزات\n    x-axis جهد منخفض --> جهد عالٍ\n    y-axis أثر منخفض --> أثر عالٍ\n    quadrant-1 نفّذ الآن\n    quadrant-2 خطّط لها\n    quadrant-3 أجّلها\n    quadrant-4 فكّر ثانية\n    البحث: [0.25, 0.85]\n    المخططات: [0.7, 0.8]\n    التصدير: [0.3, 0.3]\n    المكونات: [0.8, 0.2]"
+        },
+        {
+          "id": "xychart",
+          "name": {
+            "ar": "XY Chart",
+            "en": "XY Chart"
+          },
+          "src": "xychart-beta\n    title \"Downloads per month\"\n    x-axis [jan, feb, mar, apr, may, jun]\n    y-axis \"Downloads\" 0 --> 1200\n    bar [300, 450, 600, 720, 900, 1100]\n    line [300, 450, 600, 720, 900, 1100]"
+        }
+      ];
+      var current = 0;
+      var tabs = $("dtabs");
+      diagrams.forEach(function (d, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("role", "tab"); b.textContent = d.name.en;
+        b.addEventListener("click", function () { current = i; renderDiagram(); });
+        tabs.appendChild(b);
+      });
+      function renderDiagram() {
+        var d = diagrams[current];
+        var dark = theme() === "dark";
+        Array.prototype.forEach.call(tabs.children, function (b, i) { b.setAttribute("aria-selected", i === current ? "true" : "false"); b.textContent = diagrams[i].name[html.lang] || diagrams[i].name.en; });
+        $("dsrc").textContent = d.src;
+        var img = $("dimg");
+        img.src = "img/" + d.id + (dark ? "-dark" : "") + ".svg";
+        img.alt = d.name.en + " — Nashir";
+      }
+
+      /* latest release, from GitHub's public API (text and verified links only) */
+      var BASE = "https://github.com/thabetrighi/nashir/";
+      function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+      function label(name) {
+        if (/windows-x64-setup\.exe$/.test(name)) return { t: { ar: "مثبّت Windows", en: "Windows installer" }, tag: "x64", main: true };
+        if (/windows-x64-portable\.zip$/.test(name)) return { t: { ar: "نسخة محمولة لـ Windows", en: "Windows portable" }, tag: "x64" };
+        if (/macos-arm64\.zip$/.test(name)) return { t: { ar: "macOS", en: "macOS" }, tag: "experimental" };
+        if (/linux-x64\.tar\.gz$/.test(name)) return { t: { ar: "Linux", en: "Linux" }, tag: "experimental" };
+        if (/SHA256SUMS/.test(name)) return { t: { ar: "مجاميع SHA-256", en: "SHA-256 checksums" }, tag: "txt" };
+        return null;
+      }
+      var xhr = safe(function () {
+        return fetch("https://api.github.com/repos/thabetrighi/nashir/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
+      });
+      if (xhr) xhr.then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+        if (!rel || !rel.tag_name) return;
+        var list = $("assets"); list.textContent = "";
+        $("ver").textContent = rel.tag_name;
+        $("ver-pill").textContent = rel.tag_name; $("ver-pill-en").textContent = rel.tag_name;
+        if (rel.published_at) $("ver-date").textContent = "· " + rel.published_at.slice(0, 10);
+        if (rel.html_url && rel.html_url.indexOf(BASE) === 0) $("ver-notes").href = rel.html_url;
+        var order = ["setup", "portable", "macos", "linux", "SHA256"];
+        var assets = (rel.assets || []).slice().sort(function (a, b) {
+          function k(n) { for (var i = 0; i < order.length; i++) if (n.indexOf(order[i]) >= 0) return i; return 9; }
+          return k(a.name) - k(b.name);
+        });
+        assets.forEach(function (a) {
+          var info = label(a.name);
+          if (!info || !a.browser_download_url || a.browser_download_url.indexOf(BASE) !== 0) return;
+          var li = document.createElement("li"), link = document.createElement("a"), name = document.createElement("span"), meta = document.createElement("span");
+          link.href = a.browser_download_url; link.rel = "noopener";
+          name.className = "name"; name.textContent = info.t[html.lang] || info.t.en;
+          var tg = document.createElement("span"); tg.className = "tagx"; tg.textContent = info.tag; name.appendChild(tg);
+          meta.className = "meta"; meta.textContent = a.name + " · " + fmtSize(a.size);
+          link.appendChild(name); link.appendChild(meta); li.appendChild(link); list.appendChild(li);
+          if (info.main) { $("cta-download").href = a.browser_download_url; }
+        });
+      }).catch(function () {});
+
+      /* copy the checksum command */
+      $("copy").addEventListener("click", function () {
+        var t = document.querySelector(".cmd code").textContent, b = this;
+        var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+      });
+
+      setLang(guess === "en" ? "en" : "ar");
     })();
   </script>
 </body>

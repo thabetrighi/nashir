@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="427" height="144" viewBox="0 0 427 144" font-family="'Segoe UI', 'IBM Plex Sans Arabic', Tahoma, 'Noto Sans Arabic', sans-serif">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M84.48 72C116.48 72 116.48 72 148.48 72" fill="none" stroke="#475569" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M148.48 72L138.98 76.28L138.98 67.73Z" fill="#475569" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M243.6 72C282.32 72 282.32 35 321.04 35" fill="none" stroke="#475569" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M321.04 35L311.54 39.28L311.54 30.73Z" fill="#475569" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M243.6 72C275.6 72 275.6 109 307.6 109" fill="none" stroke="#475569" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M307.6 109L298.1 113.28L298.1 104.73Z" fill="#475569" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 52H81.48A3 3 0 0 1 84.48 55V89A3 3 0 0 1 81.48 92H18A3 3 0 0 1 15 89V55A3 3 0 0 1 18 52Z" fill="#D1FAE5" stroke="#059669" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M196.04 33.95L243.6 72L196.04 110.05L148.48 72Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M324.04 15H395.08A3 3 0 0 1 398.08 18V52A3 3 0 0 1 395.08 55H324.04A3 3 0 0 1 321.04 52V18A3 3 0 0 1 324.04 15Z" fill="#D1FAE5" stroke="#059669" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310.6 89H408.52A3 3 0 0 1 411.52 92V126A3 3 0 0 1 408.52 129H310.6A3 3 0 0 1 307.6 126V92A3 3 0 0 1 310.6 89Z" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="266.19" y="42.75" width="32.25" height="21.5" rx="3" fill="#FFFFFF"/>
+<text font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="middle"><tspan x="282.32" y="57.88">yes</tspan></text>
+<rect x="262.85" y="79.75" width="25.5" height="21.5" rx="3" fill="#FFFFFF"/>
+<text font-size="12.5" font-weight="400" fill="#1F2937" text-anchor="middle"><tspan x="275.6" y="94.88">no</tspan></text>
+<text font-size="14" font-weight="500" fill="#064E3B" text-anchor="middle"><tspan x="49.74" y="76.9">Start</tspan></text>
+<text font-size="14" font-weight="500" fill="#1F2937" text-anchor="middle"><tspan x="196.04" y="76.9">Valid?</tspan></text>
+<text font-size="14" font-weight="500" fill="#064E3B" text-anchor="middle"><tspan x="359.56" y="39.9">Render</tspan></text>
+<text font-size="14" font-weight="500" fill="#7F1D1D" text-anchor="middle"><tspan x="359.56" y="113.9">Show error</tspan></text>
+</svg>
