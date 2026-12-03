@@ -2,12 +2,16 @@
 
 > **ملخص:** ما الذي لم يُنجز بعد، وما القيود الحالية بصراحة، وما المخطط له بعد الإصدار الأول.
 
+## Mobile (experimental)
+
+NSH 0.8 targets Android 9+ and iOS 15+, and Nashir's layout adapts to narrow windows (drawer sidebar, tighter chrome, 44-point touch targets, safe-area insets); headless tests cover a 390×844 phone. Not yet done: building and running on a device or emulator, a mobile file picker and "Open with" intents in the native module (`Desktop` uses desktop file dialogs), and mobile packaging in CI.
+
 ## Known limitations (0.1.0)
 
 | Area | Limitation | Why / workaround |
 |---|---|---|
-| Keyboard navigation | <kbd>Tab</kbd> moves between text fields only; buttons are not reachable by Tab on Windows. Every action has a keyboard shortcut instead ([list](keyboard-shortcuts.md)). | NSH 0.4's Windows backend moves focus between text fields only. Revisit when NSH adds focus traversal for pressables. |
-| Screen readers | Toasts are announced with `announce()`, but NSH 0.4 on Windows does not expose alert dialogs and toasts through UI Automation, and reports every heading as level 1. | NSH limitation; tested labels, roles and states are in place. |
+| Keyboard navigation | <kbd>Tab</kbd> moves between text fields only; buttons are not reachable by Tab on Windows. Every action has a keyboard shortcut instead ([list](keyboard-shortcuts.md)). | NSH 0.4 (not re-verified on 0.8)'s Windows backend moves focus between text fields only. Revisit when NSH adds focus traversal for pressables. |
+| Screen readers | Toasts are announced with `announce()`, but NSH 0.4 (not re-verified on 0.8) on Windows does not expose alert dialogs and toasts through UI Automation, and reports every heading as level 1. | NSH limitation; tested labels, roles and states are in place. |
 | Single instance | Double-clicking a second `.md` file starts a second window instead of adding a tab to the first. | Needs an IPC channel between instances; planned. |
 | Diagram export | SVG only; PNG export is not available yet. | NSH's native SVG renderer draws no `<text>`, so a PNG needs text rasterisation in Rust (e.g. resvg + system fonts). |
 | Mermaid | Styling directives (`classDef`, `style`, `linkStyle`), icons, click handlers and the newest syntaxes are ignored; other diagram types (quadrant, sankey, timeline, C4…) show a message with the source. | See [Mermaid rendering](mermaid-rendering.md). |

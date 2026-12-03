@@ -46,7 +46,14 @@ flowchart TD
     A[Open a file] --> B{Markdown?}
     B -->|Yes| C[Parse in Rust]
     B -->|No| D[Clear message]
-    C --> E[Native rendering]
+    C --> E[Native rendering]:::ok
+    classDef ok fill:#d1fae5,stroke:#059669,color:#064e3b
+```
+
+```mermaid
+timeline
+    title Nashir
+    2026 : First release : Arabic-aware search : 13 diagram types
 ```
 
 ```mermaid

@@ -42,12 +42,19 @@ flowchart LR
 | `mindmap` | Indentation tree, shapes `(( ))` `[ ]` `( )` `)) ((` `{{ }}`, branches colored and split left/right. |
 | `gitGraph` | `commit` (`id`, `tag`, `type: HIGHLIGHT`), `branch`, `checkout`/`switch`, `merge`, `cherry-pick`, TB/LR. |
 | `journey` | `title`, `section`, `Task: score: actors`. |
+| `timeline` | `title`, `section`, `period : event : event`, continuation lines `: event`. |
+| `quadrantChart` | `title`, `x-axis a --> b`, `y-axis a --> b`, `quadrant-1…4`, points `Name: [x, y]` (0–1). |
+| `xychart-beta` | `title`, `x-axis [a, b]` or `x-axis "t" 0 --> 10`, `y-axis "t" min --> max`, `bar [..]`, `line [..]` (several series). |
 
-Anything else (e.g. `quadrantChart`, `sankey-beta`) shows a clear message with the source and a copy button. Front matter (`---`) and `%%` comments are skipped. Sources over 64 KB are refused.
+### Colors (flowchart)
+
+`classDef name fill:#f96,stroke:#333,stroke-width:3px,color:#fff,stroke-dasharray: 5 5`, `class A,B name`, `A:::name` and `style A fill:#f9f` color nodes (hex `#rgb`/`#rrggbb` and common color names). They keep their colors in the dark theme, as in Mermaid, and are exported to SVG.
+
+Anything else (e.g. `sankey-beta`, `requirementDiagram`, `block-beta`) shows a clear message with the source and a copy button. Front matter (`---`) and `%%` comments are skipped. Sources over 64 KB are refused.
 
 ## Layout
 
-Graph-like diagrams use a compact layered (Sugiyama-style) layout (`mermaid::layout`): DFS cycle breaking, longest-path ranking with sources pulled toward their children, 8 barycenter sweeps to reduce crossings, then coordinates where each node moves toward its neighbours' mean while keeping order and spacing. Edges are cubic Béziers; back edges curve around the outside; self-loops are drawn beside the node. Sequence, Gantt, pie, journey, mindmap and gitGraph have dedicated layouts.
+Graph-like diagrams use a compact layered (Sugiyama-style) layout (`mermaid::layout`): DFS cycle breaking, longest-path ranking with sources pulled toward their children, 8 barycenter sweeps to reduce crossings, then coordinates where each node moves toward its neighbours' mean while keeping order and spacing. Edges are cubic Béziers; back edges curve around the outside; self-loops are drawn beside the node. Sequence, Gantt, pie, journey, timeline, quadrant, xychart, mindmap and gitGraph have dedicated layouts.
 
 Text is measured with per-script width estimates (Arabic diacritics count zero); the interface then lays each label out natively inside its box, so estimates only need to be slightly generous.
 

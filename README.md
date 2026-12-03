@@ -10,7 +10,7 @@
 [![CI](https://github.com/thabetrighi/nashir/actions/workflows/ci.yml/badge.svg)](https://github.com/thabetrighi/nashir/actions/workflows/ci.yml)
 [![Release](https://github.com/thabetrighi/nashir/actions/workflows/release.yml/badge.svg)](https://github.com/thabetrighi/nashir/releases)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0F766E)
-![Native Shell 0.4](https://img.shields.io/badge/Native%20Shell-0.4-0F766E)
+![Native Shell 0.8](https://img.shields.io/badge/Native%20Shell-0.8-0F766E)
 ![License: MIT](https://img.shields.io/badge/license-MIT-0F766E)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-0F766E)](CONTRIBUTING.md)
 [![Website](https://img.shields.io/badge/website-thabetrighi.github.io%2Fnashir-0F766E)](https://thabetrighi.github.io/nashir/)
@@ -31,7 +31,7 @@
 
 - **عرض Markdown احترافي:** العناوين، القوائم المتداخلة، الجداول، الاقتباسات وتنبيهات GitHub، الأكواد مع التلوين، Task Lists، الحواشي، الصيغ الرياضية، الصور المحلية، وبيانات Front Matter.
 - **عربية وRTL حقيقيان:** اكتشاف الاتجاه تلقائياً لكل قسم، فقرات مختلطة عربية/إنجليزية، أكواد ومسارات وأرقام سليمة، وواجهة عربية افتراضياً مع الإنجليزية والفرنسية.
-- **مخططات Mermaid محلية:** عشرة أنواع (Flowchart وSequence وClass وState وER وGantt وPie وMindmap وGit Graph وJourney) يرسمها محرك Rust دون متصفح، مع نص عربي، وتكبير وتحريك، ونسخ المصدر، وتصدير SVG.
+- **مخططات Mermaid محلية:** 13 نوعاً (Flowchart وSequence وClass وState وER وGantt وPie وMindmap وGit Graph وJourney وTimeline وQuadrant وXY Chart) يرسمها محرك Rust دون متصفح، مع نص عربي، وتكبير وتحريك، ونسخ المصدر، وتصدير SVG.
 - **تنقل وبحث:** محتويات تلقائية مع إبراز القسم الحالي، بحث يتجاهل التشكيل والهمزات مع عدّ النتائج ومقتطفات وتمييز، إشارات للعناوين، تبويبات قابلة للتثبيت.
 - **أداء:** قائمة افتراضية تعرض الأقسام الظاهرة فقط؛ التحليل والبحث في خيوط Rust الخلفية؛ مستند 10 ميغابايت يُعرض في ثوانٍ.
 - **تكامل مع Windows:** فتح بالسحب والإفلات، وبالنقر المزدوج (ربط الملفات)، ومثبّت ونسخة محمولة.
@@ -52,7 +52,7 @@
 ### البناء من المصدر
 
 ```powershell
-# المتطلبات: Rust، وVisual Studio Build Tools (C++)، وLLVM، وnsh 0.4
+# المتطلبات: Rust، وVisual Studio Build Tools (C++)، وLLVM، وnsh 0.8
 irm https://nsh.dev/install.ps1 | iex
 cd app
 nsh run App.tsx                            # تشغيل للتطوير
@@ -75,7 +75,7 @@ nsh package App.tsx --target windows       # حزمة قابلة للتوزيع
 |---|---|
 | **Markdown, done properly** | Headings, nested lists, tables, quotes and GitHub alerts, highlighted code, task lists, footnotes, math, local images, front matter — via NSH's native `TextView`. |
 | **Real Arabic & RTL** | Per-section direction detection, mixed Arabic/English paragraphs, code and paths kept LTR, Arabic UI by default (English and French included). |
-| **Native Mermaid** | 10 diagram types laid out by a Rust engine and drawn with native Canvas + Text: Arabic labels, zoom/pan, copy source, SVG export. |
+| **Native Mermaid** | 13 diagram types laid out by a Rust engine and drawn with native Canvas + Text: Arabic labels, `classDef`/`style` colors, zoom/pan, copy source, SVG export. |
 | **Navigate & search** | Outline with the current section highlighted, Arabic-aware search (diacritics, hamza, taa marbuta) with counts, snippets and highlights, bookmarks, pinned tabs. |
 | **Fast** | Virtualized rendering by section; parsing and search on Rust worker threads. 10 MB opens in ~3 s (debug build), 50 MB sections in ~1.5 s. |
 | **Windows integration** | Drag and drop, double-click (file association), installer and portable builds, custom title bar with Windows 11 caption buttons. |

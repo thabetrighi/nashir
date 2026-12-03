@@ -44,6 +44,56 @@ pub enum Marker {
     DiamondHollow,
 }
 
+/// Colors and line style from `classDef`, `class`, `style` and `:::name`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct NodeStyle {
+    pub fill: Option<&'static str>,
+    pub stroke: Option<&'static str>,
+    /// The text color.
+    pub color: Option<&'static str>,
+    pub stroke_width: Option<f32>,
+    pub dash: bool,
+}
+
+impl NodeStyle {
+    /// Parses `fill:#f9f,stroke:#333,stroke-width:4px,color:#fff,stroke-dasharray:5 5`.
+    pub fn parse(props: &str) -> NodeStyle {
+        let mut st = NodeStyle::default();
+        st.merge_props(props);
+        st
+    }
+
+    pub fn merge_props(&mut self, props: &str) {
+        for part in props.split(',') {
+            let Some((k, v)) = part.split_once(':') else {
+                continue;
+            };
+            let v = v.trim();
+            match k.trim() {
+                "fill" => self.fill = super::scene::custom_color(v).or(self.fill),
+                "stroke" => self.stroke = super::scene::custom_color(v).or(self.stroke),
+                "color" => self.color = super::scene::custom_color(v).or(self.color),
+                "stroke-width" => {
+                    if let Ok(w) = v.trim_end_matches("px").trim().parse::<f32>() {
+                        self.stroke_width = Some(w.clamp(0.5, 12.0));
+                    }
+                }
+                "stroke-dasharray" => self.dash = !v.is_empty() && v != "0" && v != "none",
+                _ => {}
+            }
+        }
+    }
+
+    /// `other`'s set properties win.
+    pub fn merge(&mut self, other: &NodeStyle) {
+        self.fill = other.fill.or(self.fill);
+        self.stroke = other.stroke.or(self.stroke);
+        self.color = other.color.or(self.color);
+        self.stroke_width = other.stroke_width.or(self.stroke_width);
+        self.dash |= other.dash;
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Node {
     pub id: String,
@@ -55,6 +105,7 @@ pub struct Node {
     pub compartments: Vec<Vec<String>>,
     /// Whether the label was set explicitly (later bare mentions keep it).
     pub labelled: bool,
+    pub style: NodeStyle,
 }
 
 #[derive(Debug, Clone)]
@@ -102,9 +153,38 @@ pub struct Graph {
     pub edges: Vec<Edge>,
     pub clusters: Vec<Cluster>,
     index: HashMap<String, usize>,
+    class_defs: HashMap<String, NodeStyle>,
+    /// `(node, class)` pairs from `class A,B name` and `A:::name`.
+    class_uses: Vec<(usize, String)>,
+    /// `style A …` statements, applied after the classes.
+    style_uses: Vec<(usize, NodeStyle)>,
 }
 
 impl Graph {
+    pub fn define_class(&mut self, name: &str, style: NodeStyle) {
+        self.class_defs.insert(name.to_owned(), style);
+    }
+
+    pub fn use_class(&mut self, node: usize, name: &str) {
+        self.class_uses.push((node, name.to_owned()));
+    }
+
+    pub fn style_node(&mut self, node: usize, style: NodeStyle) {
+        self.style_uses.push((node, style));
+    }
+
+    /// Resolves classes then `style` statements into each node's style.
+    pub fn apply_styles(&mut self) {
+        for (node, name) in std::mem::take(&mut self.class_uses) {
+            if let Some(def) = self.class_defs.get(&name).cloned() {
+                self.nodes[node].style.merge(&def);
+            }
+        }
+        for (node, st) in std::mem::take(&mut self.style_uses) {
+            self.nodes[node].style.merge(&st);
+        }
+    }
+
     pub fn new(dir: Dir) -> Graph {
         Graph {
             dir,
@@ -112,6 +192,9 @@ impl Graph {
             edges: Vec::new(),
             clusters: Vec::new(),
             index: HashMap::new(),
+            class_defs: HashMap::new(),
+            class_uses: Vec::new(),
+            style_uses: Vec::new(),
         }
     }
 
@@ -127,6 +210,7 @@ impl Graph {
             annotation: None,
             compartments: Vec::new(),
             labelled: false,
+            style: NodeStyle::default(),
         });
         self.index.insert(id.to_owned(), self.nodes.len() - 1);
         self.nodes.len() - 1
@@ -350,24 +434,30 @@ fn draw_marker(scene: &mut Scene, m: &Marker, at: (f32, f32), dir: (f32, f32), w
 }
 
 fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
-    let (fill, stroke) = (Some("node"), Some("nodeBorder"));
+    let (fill, stroke) = (
+        Some(node.style.fill.unwrap_or("node")),
+        Some(node.style.stroke.unwrap_or("nodeBorder")),
+    );
+    let sw = node.style.stroke_width.unwrap_or(1.4);
+    let dash = node.style.dash;
+    let text_color = node.style.color.unwrap_or("text");
     let cx = x + w / 2.0;
     let cy = y + h / 2.0;
     match node.shape {
-        Shape::Rect => scene.path(rect(x, y, w, h, 3.0), fill, stroke, 1.4, false),
-        Shape::Round => scene.path(rect(x, y, w, h, 10.0), fill, stroke, 1.4, false),
-        Shape::Stadium => scene.path(rect(x, y, w, h, h / 2.0), fill, stroke, 1.4, false),
+        Shape::Rect => scene.path(rect(x, y, w, h, 3.0), fill, stroke, sw, dash),
+        Shape::Round => scene.path(rect(x, y, w, h, 10.0), fill, stroke, sw, dash),
+        Shape::Stadium => scene.path(rect(x, y, w, h, h / 2.0), fill, stroke, sw, dash),
         Shape::Diamond => scene.path(
             polygon(&[(cx, y), (x + w, cy), (cx, y + h), (x, cy)]),
             fill,
             stroke,
-            1.4,
-            false,
+            sw,
+            dash,
         ),
-        Shape::Circle => scene.path(circle(cx, cy, w / 2.0), fill, stroke, 1.4, false),
+        Shape::Circle => scene.path(circle(cx, cy, w / 2.0), fill, stroke, sw, dash),
         Shape::DoubleCircle => {
-            scene.path(circle(cx, cy, w / 2.0), fill, stroke, 1.4, false);
-            scene.path(circle(cx, cy, w / 2.0 - 5.0), None, stroke, 1.4, false);
+            scene.path(circle(cx, cy, w / 2.0), fill, stroke, sw, dash);
+            scene.path(circle(cx, cy, w / 2.0 - 5.0), None, stroke, sw, dash);
         }
         Shape::Hexagon => {
             let k = 18.0;
@@ -382,12 +472,12 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
                 ]),
                 fill,
                 stroke,
-                1.4,
-                false,
+                sw,
+                dash,
             )
         }
         Shape::Subroutine => {
-            scene.path(rect(x, y, w, h, 2.0), fill, stroke, 1.4, false);
+            scene.path(rect(x, y, w, h, 2.0), fill, stroke, sw, dash);
             scene.path(
                 format!(
                     "M{} {}V{}M{} {}V{}",
@@ -400,8 +490,8 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
                 ),
                 None,
                 stroke,
-                1.4,
-                false,
+                sw,
+                dash,
             );
         }
         Shape::Cylinder => {
@@ -424,8 +514,8 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
                 ),
                 fill,
                 stroke,
-                1.4,
-                false,
+                sw,
+                dash,
             );
             scene.path(
                 format!(
@@ -439,44 +529,44 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
                 ),
                 None,
                 stroke,
-                1.4,
-                false,
+                sw,
+                dash,
             );
         }
         Shape::Asymmetric => scene.path(
             polygon(&[(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x + 16.0, cy)]),
             fill,
             stroke,
-            1.4,
-            false,
+            sw,
+            dash,
         ),
         Shape::Parallelogram => scene.path(
             polygon(&[(x + 14.0, y), (x + w, y), (x + w - 14.0, y + h), (x, y + h)]),
             fill,
             stroke,
-            1.4,
-            false,
+            sw,
+            dash,
         ),
         Shape::ParallelogramAlt => scene.path(
             polygon(&[(x, y), (x + w - 14.0, y), (x + w, y + h), (x + 14.0, y + h)]),
             fill,
             stroke,
-            1.4,
-            false,
+            sw,
+            dash,
         ),
         Shape::Trapezoid => scene.path(
             polygon(&[(x + 14.0, y), (x + w - 14.0, y), (x + w, y + h), (x, y + h)]),
             fill,
             stroke,
-            1.4,
-            false,
+            sw,
+            dash,
         ),
         Shape::TrapezoidAlt => scene.path(
             polygon(&[(x, y), (x + w, y), (x + w - 14.0, y + h), (x + 14.0, y + h)]),
             fill,
             stroke,
-            1.4,
-            false,
+            sw,
+            dash,
         ),
         Shape::Start => scene.path(circle(cx, cy, w / 2.0), Some("text"), None, 0.0, false),
         Shape::End => {
@@ -485,7 +575,7 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
         }
         Shape::Bar => scene.path(rect(x, y, w, h, 2.0), Some("text"), None, 0.0, false),
         Shape::Compartments => {
-            scene.path(rect(x, y, w, h, 4.0), fill, stroke, 1.4, false);
+            scene.path(rect(x, y, w, h, 4.0), fill, stroke, sw, dash);
             let mut cy = y + 8.0;
             if let Some(a) = &node.annotation {
                 scene.label(x, cy, w, 12.0 * LINE_HEIGHT, a, 12.0, 400, "muted");
@@ -500,7 +590,7 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
                 &node.lines.join("\n"),
                 FONT,
                 700,
-                "text",
+                text_color,
             );
             cy += th + 8.0;
             for c in &node.compartments {
@@ -554,6 +644,6 @@ fn draw_node(scene: &mut Scene, node: &Node, x: f32, y: f32, w: f32, h: f32) {
         &node.lines.join("\n"),
         FONT,
         500,
-        "text",
+        text_color,
     );
 }

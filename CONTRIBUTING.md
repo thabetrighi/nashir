@@ -4,7 +4,7 @@ Thank you for helping! Issues and pull requests are welcome in Arabic, English o
 
 ## Setup
 
-See [docs/build-and-packaging.md](docs/build-and-packaging.md) for the toolchain. In short: Rust, nsh 0.4, and on Windows Visual Studio Build Tools and LLVM.
+See [docs/build-and-packaging.md](docs/build-and-packaging.md) for the toolchain. In short: Rust, nsh 0.8, and on Windows Visual Studio Build Tools and LLVM.
 
 ## Workflow
 

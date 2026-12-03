@@ -7,6 +7,11 @@ use super::scene::{n, Scene, LINE_HEIGHT};
 /// The color of a token in the light (`dark == false`) or dark theme. These
 /// are the same values as the interface's `app/ui/theme.ts`.
 pub fn color(token: &str, dark: bool) -> &'static str {
+    if token.starts_with('#') {
+        if let Some(c) = super::scene::custom_color(token) {
+            return c;
+        }
+    }
     let light = !dark;
     match token {
         "bg" => {

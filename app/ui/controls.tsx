@@ -2,6 +2,7 @@
 
 import { Text, View } from "nsh";
 import { Icon, type IconName } from "./Icon";
+import { hitSize } from "./layout";
 import { palette } from "./theme";
 
 export function IconButton(props: {
@@ -14,7 +15,7 @@ export function IconButton(props: {
   tone?: "default" | "onChrome";
 }) {
   const p = palette;
-  const box = () => (props.size ?? 18) + 14;
+  const box = () => Math.max((props.size ?? 18) + 14, hitSize());
   return (
     <View
       role="button"

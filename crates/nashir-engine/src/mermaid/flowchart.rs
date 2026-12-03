@@ -1,6 +1,6 @@
 //! `flowchart` / `graph` diagrams.
 
-use super::graph::{Cluster, Edge, Graph, Marker, Shape};
+use super::graph::{Cluster, Edge, Graph, Marker, NodeStyle, Shape};
 use super::layout::Dir;
 use super::scene::Scene;
 use super::{statements, MermaidError};
@@ -22,7 +22,13 @@ pub fn parse(src: &str) -> Result<Graph, MermaidError> {
 
     for stmt in lines {
         let s = stmt.trim();
-        if s.is_empty() || is_ignored(s) {
+        if s.is_empty() {
+            continue;
+        }
+        if apply_style_statement(&mut g, s) {
+            continue;
+        }
+        if is_ignored(s) {
             continue;
         }
         if let Some(rest) = s.strip_prefix("subgraph") {
@@ -57,22 +63,49 @@ pub fn parse(src: &str) -> Result<Graph, MermaidError> {
     if g.nodes.is_empty() {
         return Err(MermaidError::Empty);
     }
+    g.apply_styles();
     Ok(g)
 }
 
+/// `classDef a fill:#f9f,…`, `class A,B a` and `style A fill:#f9f,…`.
+/// Returns whether `s` was one of them.
+fn apply_style_statement(g: &mut Graph, s: &str) -> bool {
+    if let Some(rest) = s.strip_prefix("classDef ") {
+        let rest = rest.trim();
+        if let Some((names, props)) = rest.split_once(char::is_whitespace) {
+            let style = NodeStyle::parse(props);
+            for name in names.split(',') {
+                g.define_class(name.trim(), style.clone());
+            }
+        }
+        return true;
+    }
+    if let Some(rest) = s.strip_prefix("class ") {
+        if let Some((ids, name)) = rest.trim().rsplit_once(char::is_whitespace) {
+            for id in ids.split(',') {
+                let id = id.trim();
+                if !id.is_empty() {
+                    let node = g.node(id);
+                    g.use_class(node, name.trim());
+                }
+            }
+        }
+        return true;
+    }
+    if let Some(rest) = s.strip_prefix("style ") {
+        if let Some((id, props)) = rest.trim().split_once(char::is_whitespace) {
+            let node = g.node(id.trim());
+            g.style_node(node, NodeStyle::parse(props));
+        }
+        return true;
+    }
+    false
+}
+
 fn is_ignored(s: &str) -> bool {
-    [
-        "classDef ",
-        "class ",
-        "style ",
-        "linkStyle ",
-        "click ",
-        "accTitle",
-        "accDescr",
-        "%%",
-    ]
-    .iter()
-    .any(|p| s.starts_with(p))
+    ["linkStyle ", "click ", "accTitle", "accDescr", "%%"]
+        .iter()
+        .any(|p| s.starts_with(p))
 }
 
 struct Cursor<'a> {
@@ -237,11 +270,16 @@ fn parse_node(g: &mut Graph, c: &mut Cursor) -> Result<Option<usize>, MermaidErr
         g.set_label(node, &text, *shape);
         break;
     }
-    // `:::className` and `@{ … }` (new shape syntax) are skipped.
+    // `:::className` applies a class; `@{ … }` (new shape syntax) is skipped.
     if c.starts(":::") {
         c.i += 3;
+        let begin = c.i;
         while c.peek().is_some_and(|ch| is_id_char(ch) || ch == '-') {
             c.i += 1;
+        }
+        let name: String = c.chars[begin..c.i].iter().collect();
+        if !name.is_empty() {
+            g.use_class(node, &name);
         }
     }
     if c.starts("@{") {
@@ -395,5 +433,28 @@ mod tests {
         let s = render("graph TB; A-->B-->C; C-->A").unwrap();
         assert!(s.width > 0.0 && s.height > 0.0);
         assert_eq!(s.labels.len(), 3);
+    }
+
+    #[test]
+    fn class_defs_style_and_triple_colon_color_nodes() {
+        let g = parse("flowchart LR\n A:::hot --> B\n C --> D\n classDef hot fill:#f96,stroke:#333,stroke-width:3px,color:#fff,stroke-dasharray: 4 2\n class C,D warm\n classDef warm fill:#ff0\n style B fill:#0f0\n").unwrap();
+        let by = |id: &str| g.nodes[g.find(id).unwrap()].style.clone();
+        let a = by("A");
+        assert_eq!(a.fill, Some("#FF9966"));
+        assert_eq!(a.stroke, Some("#333333"));
+        assert_eq!(a.color, Some("#FFFFFF"));
+        assert_eq!(a.stroke_width, Some(3.0));
+        assert!(a.dash);
+        assert_eq!(by("B").fill, Some("#00FF00"));
+        assert_eq!(by("C").fill, Some("#FFFF00"));
+        assert_eq!(by("D").fill, Some("#FFFF00"));
+    }
+
+    #[test]
+    fn styled_nodes_reach_the_scene_and_svg() {
+        let scene = super::super::render("flowchart TD\nA[x]:::k --> B\nclassDef k fill:#f96").unwrap();
+        assert!(scene.shapes.iter().any(|s| s.fill == Some("#FF9966")));
+        let svg = super::super::svg::to_svg(&scene, false);
+        assert!(svg.contains("#FF9966"));
     }
 }

@@ -7,8 +7,34 @@
   "rust": "native",
   "appearance": "system",
   "capabilities": {
-    "network": { "hosts": ["*"] },
+    "network": {
+      "hosts": [
+        "*"
+      ]
+    },
     "clipboard": true,
-    "openUrl": { "schemes": ["https", "http", "mailto"] }
+    "openUrl": {
+      "schemes": [
+        "https",
+        "http",
+        "mailto"
+      ]
+    }
+  },
+  "window": {
+    "title": "Nashir",
+    "defaultSize": {
+      "width": 1280,
+      "height": 820
+    },
+    "minSize": {
+      "width": 360,
+      "height": 480
+    },
+    "defaultMode": "maximized",
+    "titleBar": {
+      "style": "hidden",
+      "height": 44
+    }
   }
 }

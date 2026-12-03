@@ -8,6 +8,7 @@ import { type MarkdownExtension, TextView, type TextViewCustomNode, type TextVie
 import { Button, IconButton } from "./controls";
 import { Icon } from "./Icon";
 import { formatBytes, formatNumber, t } from "./i18n";
+import { pagePadding, phone } from "./layout";
 import { MermaidView } from "./MermaidView";
 import { anchorSection, type DocumentMeta, headingAt, localImage, sectionMarkdown } from "./native";
 import { highlightQuery, matchedSections } from "./search";
@@ -123,7 +124,7 @@ function SectionRow(props: { meta: DocumentMeta; index: () => number; onLink: (u
     return props.meta.sectionDirections[props.index()] === "r" ? "rtl" : "ltr";
   };
   return (
-    <View style={{ alignItems: "center", paddingHorizontal: 40 }}>
+    <View style={{ alignItems: "center", paddingHorizontal: pagePadding() }}>
       <View style={{ width: "100%", maxWidth: WIDTHS[settings().width], direction: direction(), paddingVertical: 4 }}>
         <TextView
           markdown={markdown()}
@@ -159,7 +160,7 @@ function DocHeader(props: { tab: Tab; meta: DocumentMeta }) {
     props.tab.builtin ? null : formatBytes(props.meta.bytes),
   ].filter(Boolean);
   return (
-    <View style={{ alignItems: "center", paddingHorizontal: 40, paddingTop: 28 }}>
+    <View style={{ alignItems: "center", paddingHorizontal: pagePadding(), paddingTop: phone() ? 18 : 28 }}>
       <View style={{ width: "100%", maxWidth: WIDTHS[settings().width], gap: 6, paddingBottom: 18, borderBottomWidth: 1, borderColor: p().divider, marginBottom: 8 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Icon name="file" size={15} color={p().textMuted} />

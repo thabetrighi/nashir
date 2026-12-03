@@ -2,6 +2,7 @@
 
 import { Text, View } from "nsh";
 import { formatBytes, formatNumber, t } from "./i18n";
+import { phone } from "./layout";
 import { currentHeading } from "./Reader";
 import { activeTab, DEFAULT_SETTINGS, settings, zoomText } from "./state";
 import { palette } from "./theme";
@@ -38,9 +39,9 @@ export function StatusBar() {
       {meta() ? (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Item text={t("doc.words", { n: formatNumber(meta()!.stats.words) })} />
-          <Item text={meta()!.direction === "rtl" ? t("doc.rtl") : t("doc.ltr")} />
-          {activeTab()?.builtin ? null : <Item text={meta()!.encoding.toUpperCase()} />}
-          {activeTab()?.builtin ? null : <Item text={formatBytes(meta()!.bytes)} />}
+          {phone() ? null : <Item text={meta()!.direction === "rtl" ? t("doc.rtl") : t("doc.ltr")} />}
+          {phone() || activeTab()?.builtin ? null : <Item text={meta()!.encoding.toUpperCase()} />}
+          {phone() || activeTab()?.builtin ? null : <Item text={formatBytes(meta()!.bytes)} />}
         </View>
       ) : null}
       <Item text={zoom()} label={t("action.zoomReset")} onPress={() => zoomText(0)} />

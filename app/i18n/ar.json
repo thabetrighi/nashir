@@ -1,7 +1,6 @@
 {
   "app.name": "ناشر",
   "app.tagline": "قارئ Markdown أصلي، سريع، بالعربية أولاً",
-
   "action.open": "فتح مستند",
   "action.openShort": "فتح",
   "action.search": "بحث",
@@ -34,7 +33,6 @@
   "action.prevHeading": "العنوان السابق",
   "action.welcome": "دليل البدء",
   "action.quit": "خروج",
-
   "menu.file": "ملف",
   "menu.edit": "تحرير",
   "menu.view": "عرض",
@@ -42,7 +40,6 @@
   "menu.help": "مساعدة",
   "menu.recent": "المستندات الأخيرة",
   "menu.clearRecent": "مسح القائمة",
-
   "empty.title": "ابدأ القراءة",
   "empty.subtitle": "افتح ملف Markdown أو اسحبه وأفلته هنا",
   "empty.drop": "أفلت الملف لفتحه",
@@ -50,13 +47,11 @@
   "empty.noRecent": "لم تفتح أي مستند بعد",
   "empty.shortcuts": "اختصارات مفيدة",
   "empty.privacy": "كل شيء يبقى على جهازك: لا حساب، ولا تتبّع، ولا رفع للملفات.",
-
   "sidebar.contents": "المحتويات",
   "sidebar.bookmarks": "الإشارات",
   "sidebar.noHeadings": "لا توجد عناوين في هذا المستند",
   "sidebar.noBookmarks": "لا توجد إشارات بعد. مرّر فوق أي عنوان واضغط النجمة لإضافته.",
   "sidebar.filter": "تصفية العناوين…",
-
   "search.placeholder": "ابحث في المستند…",
   "search.results": "{current} من {total}",
   "search.noResults": "لا نتائج",
@@ -64,7 +59,6 @@
   "search.next": "النتيجة التالية",
   "search.prev": "النتيجة السابقة",
   "search.searching": "جارٍ البحث…",
-
   "doc.loading": "جارٍ فتح المستند…",
   "doc.changed": "تغيّر هذا الملف خارج ناشر.",
   "doc.lossy": "احتوى الملف على رموز غير صالحة واستُبدلت.",
@@ -73,7 +67,6 @@
   "doc.rtl": "من اليمين لليسار",
   "doc.ltr": "من اليسار لليمين",
   "doc.frontMatter": "البيانات الوصفية",
-
   "error.title": "تعذّر فتح المستند",
   "error.not_found": "لم يُعثر على الملف. ربما نُقل أو حُذف.",
   "error.not_a_file": "هذا المسار ليس ملفاً.",
@@ -82,11 +75,9 @@
   "error.binary": "يبدو أن هذا ملف ثنائي وليس نصاً.",
   "error.io": "حدث خطأ أثناء القراءة: {message}",
   "error.notMarkdown": "تجاهل ناشر {n} ملفاً ليست بصيغة Markdown.",
-
   "image.remote": "صورة من {host}",
   "image.load": "تحميل الصورة",
   "image.missing": "تعذّر عرض الصورة",
-
   "diagram.zoomIn": "تكبير",
   "diagram.zoomOut": "تصغير",
   "diagram.fit": "الحجم الأصلي",
@@ -100,7 +91,6 @@
   "diagram.internal": "تعذّر رسم المخطط.",
   "diagram.source": "المصدر",
   "diagram.label": "مخطط {kind}",
-
   "settings.title": "الإعدادات",
   "settings.appearance": "المظهر",
   "settings.theme": "السمة",
@@ -133,11 +123,15 @@
   "settings.about": "حول ناشر",
   "settings.version": "الإصدار {version}",
   "settings.reset": "استعادة الإعدادات الافتراضية",
-
   "a11y.tab": "مستند {name}",
   "a11y.heading": "عنوان المستوى {level}: {text}",
   "a11y.opened": "فُتح {name}",
-
   "unit.kb": "ك.ب",
-  "unit.mb": "م.ب"
+  "unit.mb": "م.ب",
+  "settings.window": "النافذة",
+  "settings.startMode": "عند الفتح",
+  "settings.startMode.hint": "F11 يبدّل وضع ملء الشاشة في أي وقت.",
+  "settings.startMode.maximized": "مكبّرة",
+  "settings.startMode.fullscreen": "ملء الشاشة",
+  "settings.startMode.normal": "حجم عادي"
 }

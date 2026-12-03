@@ -5,10 +5,11 @@
 // and the restored session).
 
 import { computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
-import { isAvailable, Menu, Window } from "nsh/desktop";
+import { currentWindow, isAvailable, Menu } from "nsh/desktop";
 import { bookmarkCurrent, openDialog, stepHeading } from "./ui/actions";
 import { EmptyState } from "./ui/EmptyState";
 import { LANGUAGES, lang, t, uiRtl } from "./ui/i18n";
+import { closeDrawer, compact, drawerOpen, insets, phone, sidebarVisible, toggleSidebar, trackTabForDrawer } from "./ui/layout";
 import { launchPaths, markdownPaths } from "./ui/native";
 import { ErrorView, LoadingView, Reader } from "./ui/Reader";
 import { SearchBar } from "./ui/SearchBar";
@@ -31,6 +32,7 @@ import {
   settings,
   settingsOpen,
   startWatching,
+  type StartMode,
   type ThemeChoice,
   toast,
   toasts,
@@ -55,7 +57,7 @@ function Toasts() {
               paddingHorizontal: 16,
               paddingVertical: 10,
               borderRadius: 10,
-              maxWidth: 520,
+              maxWidth: phone() ? 340 : 520,
               backgroundColor: item().tone === "error" ? p().danger : p().dark ? "#E6E8EB" : "#1C2127",
               boxShadow: [{ x: 0, y: 6, blur: 18, color: p().shadow }],
             }}
@@ -96,10 +98,11 @@ function Main() {
 
 function App() {
   const p = palette;
-  const showSidebar = () => settings().sidebar && !settings().comfort && !!activeTab()?.meta;
+  const showSidebar = () => sidebarVisible() && !settings().comfort && !!activeTab()?.meta;
+  effect(trackTabForDrawer);
   return (
     <View
-      style={{ flex: 1, backgroundColor: p().chrome, direction: uiRtl() ? "rtl" : "ltr" }}
+      style={{ flex: 1, backgroundColor: p().chrome, direction: uiRtl() ? "rtl" : "ltr", paddingTop: insets().top, paddingBottom: insets().bottom, paddingLeft: insets().left, paddingRight: insets().right }}
       onFileDragEnter={() => dropping.set(true)}
       onFileDragLeave={() => dropping.set(false)}
       onFileDrop={(e) => {
@@ -112,12 +115,20 @@ function App() {
     >
       <TitleBar />
       <View style={{ flex: 1, flexDirection: "row" }}>
-        {showSidebar() ? (
+        {showSidebar() && !compact() ? (
           <Each of={[`${activeKey()}:${activeTab()?.meta?.id}`]} key={(k: string) => k}>
             {() => <Sidebar tab={activeTab()!} meta={activeTab()!.meta!} />}
           </Each>
         ) : null}
         <Main />
+        {showSidebar() && compact() ? (
+          <View style={{ position: "absolute", top: 0, bottom: 0, start: 0, end: 0, flexDirection: "row" }}>
+            <Each of={[`${activeKey()}:${activeTab()?.meta?.id}`]} key={(k: string) => k}>
+              {() => <Sidebar tab={activeTab()!} meta={activeTab()!.meta!} drawer />}
+            </Each>
+            <View role="button" accessibilityLabel={t("action.close")} onPress={closeDrawer} style={{ flex: 1, backgroundColor: p().overlay }} />
+          </View>
+        ) : null}
       </View>
       {settings().comfort ? null : <StatusBar />}
       {dropping() && activeTab() ? (
@@ -180,7 +191,7 @@ effect(() => {
     {
       label: t("menu.view"),
       submenu: [
-        { label: t("action.sidebar"), shortcut: "mod+b", checked: settings().sidebar, onSelect: () => updateSettings({ sidebar: !settings().sidebar }) },
+        { label: t("action.sidebar"), shortcut: "mod+b", checked: settings().sidebar, onSelect: toggleSidebar },
         { label: t("action.comfort"), shortcut: "mod+shift+m", checked: settings().comfort, onSelect: () => updateSettings({ comfort: !settings().comfort }) },
         { type: "separator" as const },
         { label: t("action.zoomIn"), shortcut: "mod+plus", onSelect: () => zoomText(1) },
@@ -232,7 +243,7 @@ effect(() => {
 keymap.bind({
   "mod+o": () => openDialog(),
   "mod+f": () => activeTab()?.meta && searchOpen.set(true),
-  "mod+b": () => updateSettings({ sidebar: !settings().sidebar }),
+  "mod+b": toggleSidebar,
   "mod+shift+m": () => updateSettings({ comfort: !settings().comfort }),
   "mod+plus": () => zoomText(1),
   "mod+minus": () => zoomText(-1),
@@ -256,17 +267,27 @@ keymap.bind({
 });
 
 // The window: our own title bar, and the document's name as the title.
-if (isAvailable) Window.setTitleBar({ style: "hidden", height: TITLE_BAR_HEIGHT });
+// The title bar (hidden, our own) and the start-up mode come from nsh.json's `window`.
+function applyStartMode(mode: StartMode) {
+  if (!isAvailable) return;
+  try {
+    currentWindow().setMode(mode === "fullscreen" ? "fullScreen" : mode === "normal" ? "normal" : "maximized");
+  } catch {
+    // A host without window modes keeps its window as it is.
+  }
+}
+
 effect(() => {
   if (!isAvailable) return;
   const tab = activeTab();
-  Window.setTitle(tab ? `${tab.name} — ${t("app.name")}` : t("app.name"));
+  currentWindow().set({ title: tab ? `${tab.name} — ${t("app.name")}` : t("app.name") });
 });
 
 // ------------------------------------------------------------- start-up
 
 async function start() {
   const session = await loadPersisted();
+  applyStartMode(settings().startMode);
   const launched = launchPaths();
   if (session.tabs.length) {
     const pinned = session.tabs.filter((x) => x.pinned).map((x) => x.path);

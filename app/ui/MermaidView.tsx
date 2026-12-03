@@ -15,7 +15,7 @@ const ZOOMS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 2.5, 3];
 
 function SceneView(props: { scene: Scene; zoom: number }) {
   const p = palette;
-  const color = (token: string | undefined) => (token ? (p().diagram[token] ?? p().diagram.text) : undefined);
+  const color = (token: string | undefined) => (token ? (token.startsWith("#") ? token : (p().diagram[token] ?? p().diagram.text)) : undefined);
   const paths = props.scene.shapes.map((s) => ({ shape: s, path: new Path2D(s.d) }));
   return (
     <View style={{ width: props.scene.width * props.zoom, height: props.scene.height * props.zoom }}>

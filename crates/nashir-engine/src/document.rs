@@ -127,6 +127,20 @@ impl<'a> Builder<'a> {
         self.current_start = at;
     }
 
+    /// Strong characters of the current section up to byte `at`.
+    fn current_counts(&self, at: usize) -> (usize, usize) {
+        let mut total = self
+            .current_pieces
+            .iter()
+            .map(|r| count_strong(&self.src[r.clone()]))
+            .fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
+        if at > self.current_start {
+            let tail = count_strong(&self.src[self.current_start..at]);
+            total = (total.0 + tail.0, total.1 + tail.1);
+        }
+        total
+    }
+
     fn current_len(&self, at: usize) -> usize {
         self.current_pieces.iter().map(|r| r.len()).sum::<usize>() + at.saturating_sub(self.current_start)
     }
@@ -138,6 +152,72 @@ impl<'a> Builder<'a> {
         }
         self.current_start = range.end;
     }
+}
+
+/// The kind of block a line opens, for blocks whose layout follows the
+/// direction of their container: list markers, quote bars and table cells.
+fn directional_block_start(line: &str) -> Option<BlockKind> {
+    let indent = line.len() - line.trim_start().len();
+    if indent > 3 {
+        return None;
+    }
+    let t = line.trim_start();
+    if t.starts_with('>') {
+        return Some(BlockKind::Quote);
+    }
+    if t.starts_with('|') {
+        return Some(BlockKind::Table);
+    }
+    if list_marker(t) {
+        return Some(BlockKind::List);
+    }
+    None
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BlockKind {
+    List,
+    Quote,
+    Table,
+}
+
+fn list_marker(t: &str) -> bool {
+    let mut chars = t.chars();
+    match chars.next() {
+        Some('-' | '*' | '+') => matches!(chars.next(), Some(' ' | '\t')),
+        Some(c) if c.is_ascii_digit() => {
+            let rest = t.trim_start_matches(|c: char| c.is_ascii_digit());
+            let digits = t.len() - rest.len();
+            digits <= 9 && (rest.starts_with(". ") || rest.starts_with(") "))
+        }
+        _ => false,
+    }
+}
+
+/// Where the block that starts at line `i` ends (exclusive): quotes and
+/// tables run to a blank line; lists also continue over blank lines when
+/// an indented line or another item follows (loose lists, nested blocks).
+fn directional_block_end(lines: &[(usize, usize, &str)], i: usize, kind: BlockKind) -> usize {
+    let mut j = i + 1;
+    while j < lines.len() {
+        let l = lines[j].2;
+        if l.trim().is_empty() {
+            let continues = kind == BlockKind::List
+                && lines.get(j + 1).is_some_and(|n| {
+                    n.2.starts_with("  ") || n.2.starts_with('\t') || list_marker(n.2.trim_start())
+                });
+            if continues {
+                j += 1;
+                continue;
+            }
+            break;
+        }
+        if kind == BlockKind::List && atx_heading(l).is_some() {
+            break;
+        }
+        j += 1;
+    }
+    j
 }
 
 fn atx_heading(line: &str) -> Option<(u8, &str)> {
@@ -280,6 +360,8 @@ impl Document {
 
         let mut fence: Option<(char, usize, String)> = None; // char, length, opening line
         let mut prev_paragraph_start: Option<usize> = None;
+        // The end of a list, quote or table that is a section of its own.
+        let mut island_end: Option<usize> = None;
 
         while i < lines.len() {
             let (start, end, line) = lines[i];
@@ -382,6 +464,32 @@ impl Document {
                 prev_paragraph_start = None;
                 i = j;
                 continue;
+            }
+
+            // A list, quote or table lays itself out in the direction of its
+            // container, so one whose direction differs from the text before
+            // it (a bulleted Arabic list after a long English passage) gets a
+            // section of its own, and so does the text after it.
+            if island_end.is_none() && (i == 0 || lines[i - 1].2.trim().is_empty()) {
+                if let Some(kind) = directional_block_start(line) {
+                    let end_line = directional_block_end(&lines, i, kind);
+                    let block_end = lines[end_line - 1].1;
+                    let (br, bl) = count_strong(&src[start..block_end]);
+                    let (cr, cl) = b.current_counts(start);
+                    if br + bl > 0
+                        && cr + cl > 0
+                        && direction_from_counts(br, bl) != direction_from_counts(cr, cl)
+                    {
+                        b.cut(start, None);
+                        island_end = Some(block_end);
+                    }
+                }
+            }
+            if let Some(end_at) = island_end {
+                if start >= end_at {
+                    b.cut(start, None);
+                    island_end = None;
+                }
             }
 
             if is_link_definition(line) {
@@ -634,6 +742,39 @@ mod tests {
         let d = Document::parse(DOC.to_owned());
         assert_eq!(d.sections[0].direction, Direction::Rtl);
         assert_eq!(d.sections[1].direction, Direction::Ltr);
+    }
+
+    #[test]
+    fn a_list_in_the_other_direction_gets_its_own_section() {
+        let doc = "Some long English paragraph about the plan and how amounts are committed.\n\n- خطة صارمة: التجاوز = خطأ\n- استرشادية: تحذير\n\nBack to English text after the list.\n";
+        let d = Document::parse(doc.to_owned());
+        assert_eq!(d.sections.len(), 3);
+        assert_eq!(d.sections[0].direction, Direction::Ltr);
+        assert_eq!(d.sections[1].direction, Direction::Rtl);
+        assert_eq!(d.sections[2].direction, Direction::Ltr);
+    }
+
+    #[test]
+    fn a_list_in_the_same_direction_stays_in_its_section() {
+        let doc = "فقرة عربية طويلة.\n\n- بند أول\n- بند ثان\n\nفقرة أخرى.\n";
+        let d = Document::parse(doc.to_owned());
+        assert_eq!(d.sections.len(), 1);
+    }
+
+    #[test]
+    fn quotes_and_tables_follow_their_own_direction() {
+        let doc = "English intro text here for the section.\n\n> اقتباس عربي قصير\n\n| أ | ب |\n|---|---|\n| 1 | 2 |\n";
+        let d = Document::parse(doc.to_owned());
+        assert!(d.sections.len() >= 3);
+        assert_eq!(d.sections[1].direction, Direction::Rtl);
+    }
+
+    #[test]
+    fn list_islands_keep_nested_and_loose_items_together() {
+        let doc = "English intro text for the section.\n\n- بند\n\n  فقرة داخل البند\n\n- بند ثان\n    - فرعي\n\nEnd.\n";
+        let d = Document::parse(doc.to_owned());
+        assert_eq!(d.sections.len(), 3);
+        assert!(d.section_source(1).contains("فرعي"));
     }
 
     #[test]

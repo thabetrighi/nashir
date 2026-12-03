@@ -1,0 +1,7 @@
+flowchart LR
+    A[Start]:::good --> B{Valid?}
+    B -- yes --> C[Render]:::good
+    B -- no --> D[Show error]:::bad
+    classDef good fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-dasharray: 5 3,color:#7f1d1d
+    style B fill:#fef3c7,stroke:#d97706

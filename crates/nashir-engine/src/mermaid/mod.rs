@@ -8,13 +8,15 @@
 //! draws natively (see `docs/mermaid-rendering.md`).
 //!
 //! Supported: flowchart / graph, sequenceDiagram, classDiagram,
-//! stateDiagram(-v2), erDiagram, gantt, pie, mindmap, gitGraph, journey.
+//! stateDiagram(-v2), erDiagram, gantt, pie, mindmap, gitGraph, journey,
+//! timeline, quadrantChart, xychart-beta.
 //! Anything else returns [`MermaidError::Unsupported`] so the reader shows a
 //! clear message and the source.
 
 mod charts;
 mod class;
 mod er;
+mod extra;
 mod flowchart;
 pub mod graph;
 pub mod layout;
@@ -78,6 +80,9 @@ pub const SUPPORTED: &[&str] = &[
     "mindmap",
     "gitGraph",
     "journey",
+    "timeline",
+    "quadrantChart",
+    "xychart-beta",
 ];
 
 /// The diagram keyword of `src`: its first word after comments, front
@@ -103,6 +108,9 @@ pub fn render(src: &str) -> Result<Scene, MermaidError> {
         "gantt" => charts::gantt(src),
         "pie" => charts::pie(src),
         "journey" => charts::journey(src),
+        "timeline" => extra::timeline(src),
+        "quadrantChart" => extra::quadrant(src),
+        "xychart-beta" | "xychart" => extra::xychart(src),
         "mindmap" => tree::mindmap(src),
         "gitGraph" | "gitGraph:" => tree::gitgraph(src),
         other => Err(MermaidError::Unsupported(other.trim_end_matches(':').to_owned())),
@@ -225,6 +233,9 @@ mod tests {
             "mindmap\n  root\n    child",
             "gitGraph\n  commit\n  commit",
             "journey\n  section S\n    Task: 3: Me",
+            "timeline\n  2026 : a : b",
+            "quadrantChart\n  A: [0.5, 0.5]",
+            "xychart-beta\n  bar [1, 2]",
         ];
         for s in samples {
             let scene = render(s).unwrap_or_else(|e| panic!("{s}: {e}"));
@@ -236,8 +247,8 @@ mod tests {
     #[test]
     fn unsupported_and_comments() {
         assert_eq!(
-            render("quadrantChart\n x").unwrap_err(),
-            MermaidError::Unsupported("quadrantChart".into())
+            render("requirementDiagram\n x").unwrap_err(),
+            MermaidError::Unsupported("requirementDiagram".into())
         );
         assert_eq!(
             diagram_keyword("%% comment\n%%{init: {}}%%\ngraph LR\nA-->B").as_deref(),

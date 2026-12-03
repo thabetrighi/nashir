@@ -119,6 +119,21 @@ export function SettingsDialog() {
           </Row>
         </Section>
 
+        <Section title={t("settings.window")}>
+          <Row label={t("settings.startMode")} hint={t("settings.startMode.hint")}>
+            <Segmented
+              label={t("settings.startMode")}
+              value={s().startMode}
+              onChange={(startMode) => updateSettings({ startMode })}
+              options={[
+                { value: "maximized", label: t("settings.startMode.maximized") },
+                { value: "fullscreen", label: t("settings.startMode.fullscreen") },
+                { value: "normal", label: t("settings.startMode.normal") },
+              ]}
+            />
+          </Row>
+        </Section>
+
         <Section title={t("settings.reading")}>
           <Row label={t("settings.fontSize")}>
             <Stepper

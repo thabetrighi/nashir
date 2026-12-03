@@ -7,7 +7,7 @@
 | Crate | Depends on NSH | Purpose |
 |---|---|---|
 | `crates/nashir-engine` | No | The core, testable with plain `cargo test`: loader, sections, outline, direction, search, Mermaid. |
-| `app/native` (`nashir-native`) | `nsh-core`, `nsh-base` 0.4 | Exposes the engine and desktop services to TSX. NSH builds it into the app's runner. |
+| `app/native` (`nashir-native`) | `nsh-core`, `nsh-base` 0.8 | Exposes the engine and desktop services to TSX. NSH builds it into the app's runner. |
 
 `app/native` is excluded from the root Cargo workspace because NSH builds it with its own runners; it has its own `Cargo.lock` pinned to NSH 0.4.0's dependency versions.
 
@@ -70,7 +70,7 @@ Error codes: `not_found`, `not_a_file`, `permission_denied`, `too_large:<bytes>:
 | `text` | Arabic normalisation with byte-offset mapping, word count | 4 |
 | `search` | Matches with snippets and headings, `<mark>` highlighting that protects code, links, tags | 5 |
 | `slug` | Heading text, GitHub slugs, duplicate suffixes | 3 |
-| `mermaid::*` | 10 diagram types, layered layout, scene, SVG export | 23 |
+| `mermaid::*` | 13 diagram types, layered layout, scene, SVG export | 23 |
 
 Run `cargo test -p nashir-engine` and `cargo run --release -p nashir-engine --example bench`.
 

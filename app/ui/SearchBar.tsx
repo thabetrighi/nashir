@@ -4,6 +4,7 @@
 import { keymap, Text, View } from "nsh";
 import { Input } from "nsh/base";
 import { IconButton } from "./controls";
+import { phone, width } from "./layout";
 import { Icon } from "./Icon";
 import { formatNumber, t } from "./i18n";
 import type { DocumentMeta } from "./native";
@@ -40,8 +41,9 @@ export function SearchBar(props: { meta: DocumentMeta }) {
       style={{
         position: "absolute",
         top: 12,
-        end: 20,
-        width: 380,
+        end: phone() ? 12 : 20,
+        start: phone() ? 12 : undefined,
+        width: phone() ? undefined : Math.min(380, width() - 40),
         borderRadius: 12,
         backgroundColor: p().page,
         borderWidth: 1,

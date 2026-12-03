@@ -1,8 +1,8 @@
 # NSH integration guide
 
-> **ملخص:** كل واجهة NSH يستخدمها ناشر موثقة رسمياً في nsh.dev للإصدار 0.4.0؛ هذا الدليل يربط كل ميزة بالواجهة المستخدمة ومرجعها.
+> **ملخص:** كل واجهة NSH يستخدمها ناشر موثقة رسمياً في nsh.dev للإصدار 0.8.0؛ هذا الدليل يربط كل ميزة بالواجهة المستخدمة ومرجعها.
 
-Nashir targets **Native Shell v0.4.0** and uses only documented APIs ([nsh.dev/docs](https://nsh.dev/docs/)). This page maps each feature to the API that implements it.
+Nashir targets **Native Shell v0.8.0** and uses only documented APIs ([nsh.dev/docs](https://nsh.dev/docs/)). This page maps each feature to the API that implements it.
 
 ## Project shape
 
@@ -54,7 +54,7 @@ Nashir targets **Native Shell v0.4.0** and uses only documented APIs ([nsh.dev/d
 
 `network` is only exercised for remote images, and only when the user allows them (globally in Settings, or per image). See [Security & privacy](security-and-privacy.md).
 
-## Windows specifics we rely on (NSH 0.4)
+## Windows specifics we rely on (NSH 0.8)
 
 - The hidden title bar keeps Windows 11-style caption buttons drawn by NSH; `titleBar().right` (138 pt) reserves their room.
 - F11 (full screen) and Alt+F4 are handled by NSH in packaged apps and cannot be rebound.

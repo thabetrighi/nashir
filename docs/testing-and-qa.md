@@ -63,7 +63,7 @@ All of this runs on a worker thread: the window keeps drawing while a document l
 
 **Navigation & search** — outline highlight while scrolling; filter (> 12 headings); bookmarks; Alt+↑/↓; search Arabic with/without tashkeel and hamza variants; F3/Shift+F3; Esc.
 
-**Mermaid** — each of the 10 types in light, paper and dark; zoom; expand + pan; copy source; export SVG and open it in a browser; an unsupported type.
+**Mermaid** — each of the 13 types in light, paper and dark; zoom; expand + pan; copy source; export SVG and open it in a browser; an unsupported type.
 
 **Settings & session** — every setting applies immediately and persists after restart; restore session with pinned tabs and reading positions.
 

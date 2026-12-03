@@ -1,6 +1,6 @@
 # Build & packaging
 
-> **ملخص:** يتطلب البناء Rust وأدوات Visual Studio وLLVM وأداة nsh 0.4؛ ينتج `nsh package` نسخة محمولة، ويضيف Inno Setup مثبّتاً مع ربط الملفات، ويمكن توقيع الكل بـ signtool.
+> **ملخص:** يتطلب البناء Rust وأدوات Visual Studio وLLVM وأداة nsh 0.8؛ ينتج `nsh package` نسخة محمولة، ويضيف Inno Setup مثبّتاً مع ربط الملفات، ويمكن توقيع الكل بـ signtool.
 
 ## Toolchain (Windows)
 
@@ -9,7 +9,7 @@
 | Rust (stable, ≥ 1.80) | The engine and native module | [rustup.rs](https://rustup.rs) |
 | Visual Studio Build Tools, "Desktop development with C++" + Windows SDK | Building the app's runner | Visual Studio Installer |
 | LLVM (libclang) | QuickJS bindings in NSH's runtime | `winget install LLVM.LLVM` (or set `LIBCLANG_PATH`) |
-| nsh **v0.4.0** | Run, check, package | `$env:NSH_VERSION="v0.4.0"; irm https://nsh.dev/install.ps1 \| iex` |
+| nsh **v0.8.0** | Run, check, package | `$env:NSH_VERSION="v0.8.0"; irm https://nsh.dev/install.ps1 \| iex` |
 | Inno Setup 6 (installer only) | `.exe` installer | `winget install JRSoftware.InnoSetup` |
 | Windows SDK `signtool` (signing only) | Authenticode | Comes with the SDK |
 

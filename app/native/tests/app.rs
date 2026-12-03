@@ -43,6 +43,22 @@ fn desktop(locale: &str) -> Headless {
     Headless::start(config).expect("the engine starts")
 }
 
+/// The app on a 390×844 Android phone.
+fn phone(locale: &str) -> Headless {
+    let mut config = EngineConfig {
+        ui_sets: ui_sets(),
+        ..EngineConfig::new(app())
+    };
+    let window = size(Points(390.0), Points(844.0));
+    config.viewport = window;
+    config.environment.window = window;
+    config.environment.os = Os::Android;
+    config.environment.idiom = Idiom::Phone;
+    config.environment.rtl = locale.starts_with("ar");
+    config.environment.locale = Locale::parse(locale).unwrap();
+    Headless::start(config).expect("the engine starts")
+}
+
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("nashir-ui-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -146,11 +162,11 @@ fn the_open_dialog_opens_files() {
 fn unsupported_diagrams_show_a_clear_message() {
     let dir = temp_dir("mermaid");
     let doc = dir.join("diagram.md");
-    std::fs::write(&doc, "# Diagrams\n\n```mermaid\nquadrantChart\n  title Reach\n```\n\n```mermaid\npie title Pets\n  \"Dogs\" : 3\n  \"Cats\" : 1\n```\n").unwrap();
+    std::fs::write(&doc, "# Diagrams\n\n```mermaid\nrequirementDiagram\n  title Reach\n```\n\n```mermaid\npie title Pets\n  \"Dogs\" : 3\n  \"Cats\" : 1\n```\n").unwrap();
     let mut app = desktop("en-US");
     app.wait_for("Welcome to Nashir").unwrap();
     app.drop_files("id:reader", vec![file_url(&doc)]).unwrap();
-    app.wait_for("The “quadrantChart” diagram type isn't supported yet.")
+    app.wait_for("The “requirementDiagram” diagram type isn't supported yet.")
         .unwrap();
     // The pie chart next to it is drawn: its title and legend are texts.
     app.wait_for("Pets").unwrap();
@@ -273,4 +289,27 @@ fn themes_and_comfort_mode() {
     assert!(!app.shows("222 words"));
     app.press_key("mod+shift+m").unwrap();
     app.wait_for("Contents").unwrap();
+}
+
+#[test]
+fn on_a_phone_the_outline_is_a_drawer() {
+    let mut app = phone("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    // A narrow window shows the document alone; the outline waits in a drawer.
+    assert!(!app.shows("Contents"), "{:?}", app.screen().texts());
+    app.press("label:Sidebar (Ctrl+B)").unwrap();
+    app.wait_for("Contents").unwrap();
+    // Choosing a heading goes there and closes the drawer.
+    app.press("label:Heading level 2: Diagrams").unwrap();
+    app.wait_for_gone("Contents", Duration::from_secs(5)).unwrap();
+}
+
+#[test]
+fn settings_offer_the_start_mode_and_fit_a_phone() {
+    let mut app = phone("ar-DZ");
+    app.wait_for("مرحباً بك في ناشر").unwrap();
+    app.press("label:الإعدادات (Ctrl+,)").unwrap();
+    app.wait_for("عند الفتح").unwrap();
+    assert!(app.shows("ملء الشاشة"));
+    assert!(app.shows("حجم عادي"));
 }

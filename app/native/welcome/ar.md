@@ -33,7 +33,7 @@ This paragraph is written in English, so it reads left to right even inside an A
 |---|:---:|---|
 | عرض Markdown | ✅ | CommonMark وإضافات GitHub |
 | البحث العربي | ✅ | يتجاهل التشكيل والهمزات |
-| Mermaid | ✅ | عشرة أنواع من المخططات |
+| Mermaid | ✅ | ثلاثة عشر نوعاً من المخططات |
 | Large files | ✅ | حتى 64 MB افتراضياً |
 
 ## الأكواد البرمجية
@@ -69,7 +69,14 @@ flowchart LR
     A[فتح الملف] --> B{ملف Markdown؟}
     B -->|نعم| C[تحليل في Rust]
     B -->|لا| D[رسالة واضحة]
-    C --> E[عرض أصلي]
+    C --> E[عرض أصلي]:::ok
+    classDef ok fill:#d1fae5,stroke:#059669,color:#064e3b
+```
+
+```mermaid
+timeline
+    title ناشر
+    ٢٠٢٦ : الإصدار الأول : بحث يفهم العربية : 13 نوعاً من المخططات
 ```
 
 ```mermaid

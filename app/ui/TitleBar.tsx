@@ -6,6 +6,7 @@ import { Menu, titleBar } from "nsh/desktop";
 import { IconButton } from "./controls";
 import { Icon } from "./Icon";
 import { t } from "./i18n";
+import { hitSize, phone, sidebarVisible, toggleSidebar } from "./layout";
 import { Logo } from "./Logo";
 import { copyPath, openDialog } from "./actions";
 import {
@@ -53,9 +54,9 @@ function TabItem(props: { tab: () => Tab }) {
         flexDirection: "row",
         alignItems: "center",
         gap: 7,
-        height: 32,
-        maxWidth: 220,
-        minWidth: props.tab().pinned ? 44 : 120,
+        height: Math.max(32, hitSize() - 8),
+        maxWidth: phone() ? 150 : 220,
+        minWidth: props.tab().pinned ? 44 : phone() ? 90 : 120,
         paddingStart: 10,
         paddingEnd: 4,
         borderRadius: 9,
@@ -138,12 +139,14 @@ export function TitleBar() {
       </Scroll>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
         <IconButton icon="search" label={`${t("action.search")} (Ctrl+F)`} active={searchOpen()} disabled={!tabs().length} onPress={() => searchOpen.set(!searchOpen())} />
-        <IconButton icon="sidebar" label={`${t("action.sidebar")} (Ctrl+B)`} active={settings().sidebar} onPress={() => updateSettings({ sidebar: !settings().sidebar })} />
-        <IconButton
-          icon={p().dark ? "sun" : "moon"}
-          label={t("settings.theme")}
-          onPress={() => updateSettings({ theme: p().dark ? "light" : "dark" })}
-        />
+        <IconButton icon="sidebar" label={`${t("action.sidebar")} (Ctrl+B)`} active={sidebarVisible()} onPress={toggleSidebar} />
+        {phone() ? null : (
+          <IconButton
+            icon={p().dark ? "sun" : "moon"}
+            label={t("settings.theme")}
+            onPress={() => updateSettings({ theme: p().dark ? "light" : "dark" })}
+          />
+        )}
         <IconButton icon="settings" label={`${t("action.settings")} (Ctrl+,)`} onPress={() => settingsOpen.set(true)} />
       </View>
     </View>

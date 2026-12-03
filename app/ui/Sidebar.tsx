@@ -6,6 +6,7 @@ import { Input } from "nsh/base";
 import { Icon } from "./Icon";
 import { t } from "./i18n";
 import type { DocumentMeta, OutlineItem } from "./native";
+import { closeDrawer, hitSize, width } from "./layout";
 import { currentHeading, scrollToSection } from "./Reader";
 import { type Bookmark, bookmarksFor, settings, type Tab, toggleBookmark, updateSettings } from "./state";
 import { palette } from "./theme";
@@ -20,13 +21,16 @@ function OutlineRow(props: { item: () => OutlineItem; index: () => number; path:
       role="link"
       accessibilityLabel={t("a11y.heading", { level: props.item().level, text: props.item().text })}
       accessibilityState={{ selected: active() }}
-      onPress={() => scrollToSection(props.item().section)}
+      onPress={() => {
+        scrollToSection(props.item().section);
+        closeDrawer();
+      }}
       onMouseEnter={() => hovering.set(true)}
       onMouseLeave={() => hovering.set(false)}
       style={{
         flexDirection: "row",
         alignItems: "center",
-        minHeight: 30,
+        minHeight: Math.max(30, hitSize()),
         marginHorizontal: 8,
         borderRadius: 7,
         paddingStart: 10 + (props.item().level - props.minLevel) * 14,
@@ -72,7 +76,7 @@ function SidebarTabButton(props: { label: string; selected: boolean; onPress: ()
       accessibilityLabel={props.label}
       accessibilityState={{ selected: props.selected }}
       onPress={props.onPress}
-      style={{ flex: 1, height: 30, borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: props.selected ? p().page : "transparent", borderWidth: props.selected ? 1 : 0, borderColor: p().border, cursor: "pointer" }}
+      style={{ flex: 1, height: Math.max(30, hitSize() - 8), borderRadius: 8, alignItems: "center", justifyContent: "center", backgroundColor: props.selected ? p().page : "transparent", borderWidth: props.selected ? 1 : 0, borderColor: p().border, cursor: "pointer" }}
       hoverStyle={{ backgroundColor: props.selected ? p().page : p().hover }}
     >
       <Text style={{ fontSize: 13, fontWeight: props.selected ? "600" : "400", color: props.selected ? p().text : p().textSoft }}>{props.label}</Text>
@@ -80,7 +84,7 @@ function SidebarTabButton(props: { label: string; selected: boolean; onPress: ()
   );
 }
 
-export function Sidebar(props: { tab: Tab; meta: DocumentMeta }) {
+export function Sidebar(props: { tab: Tab; meta: DocumentMeta; drawer?: boolean }) {
   const p = palette;
   const filter = signal("");
   let list!: ListRef;
@@ -96,7 +100,15 @@ export function Sidebar(props: { tab: Tab; meta: DocumentMeta }) {
   const showBookmarks = () => settings().sidebarTab === "bookmarks";
 
   return (
-    <View style={{ width: 280, backgroundColor: p().panel, borderEndWidth: 1, borderColor: p().divider }}>
+    <View
+      style={{
+        width: props.drawer ? Math.min(320, Math.round(width() * 0.86)) : 280,
+        backgroundColor: p().panel,
+        borderEndWidth: 1,
+        borderColor: p().divider,
+        boxShadow: props.drawer ? [{ x: 0, y: 0, blur: 32, color: p().shadow }] : undefined,
+      }}
+    >
       <View style={{ flexDirection: "row", gap: 4, margin: 10, padding: 3, borderRadius: 10, backgroundColor: p().chrome }}>
         <SidebarTabButton label={t("sidebar.contents")} selected={!showBookmarks()} onPress={() => updateSettings({ sidebarTab: "contents" })} />
         <SidebarTabButton label={t("sidebar.bookmarks")} selected={showBookmarks()} onPress={() => updateSettings({ sidebarTab: "bookmarks" })} />
@@ -114,7 +126,10 @@ export function Sidebar(props: { tab: Tab; meta: DocumentMeta }) {
                   role="link"
                   onPress={() => {
                     const target = outline.find((o) => o.anchor === b().anchor);
-                    if (target) scrollToSection(target.section);
+                    if (target) {
+                      scrollToSection(target.section);
+                      closeDrawer();
+                    }
                   }}
                   style={{ flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 8, paddingHorizontal: 10, minHeight: 34, borderRadius: 7, cursor: "pointer" }}
                   hoverStyle={{ backgroundColor: p().hover }}

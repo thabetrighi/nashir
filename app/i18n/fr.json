@@ -1,7 +1,6 @@
 {
   "app.name": "Nashir",
   "app.tagline": "Un lecteur Markdown natif, rapide, pensé pour l'arabe",
-
   "action.open": "Ouvrir un document",
   "action.openShort": "Ouvrir",
   "action.search": "Rechercher",
@@ -34,7 +33,6 @@
   "action.prevHeading": "Titre précédent",
   "action.welcome": "Guide de bienvenue",
   "action.quit": "Quitter",
-
   "menu.file": "Fichier",
   "menu.edit": "Édition",
   "menu.view": "Affichage",
@@ -42,7 +40,6 @@
   "menu.help": "Aide",
   "menu.recent": "Documents récents",
   "menu.clearRecent": "Effacer la liste",
-
   "empty.title": "Commencez à lire",
   "empty.subtitle": "Ouvrez un fichier Markdown, ou glissez-déposez-le ici",
   "empty.drop": "Déposez pour ouvrir",
@@ -50,13 +47,11 @@
   "empty.noRecent": "Vous n'avez encore ouvert aucun document",
   "empty.shortcuts": "Raccourcis utiles",
   "empty.privacy": "Tout reste sur votre appareil : pas de compte, pas de suivi, aucun envoi.",
-
   "sidebar.contents": "Sommaire",
   "sidebar.bookmarks": "Signets",
   "sidebar.noHeadings": "Ce document n'a pas de titres",
   "sidebar.noBookmarks": "Aucun signet. Survolez un titre et appuyez sur l'étoile pour l'ajouter.",
   "sidebar.filter": "Filtrer les titres…",
-
   "search.placeholder": "Rechercher dans le document…",
   "search.results": "{current} sur {total}",
   "search.noResults": "Aucun résultat",
@@ -64,7 +59,6 @@
   "search.next": "Résultat suivant",
   "search.prev": "Résultat précédent",
   "search.searching": "Recherche…",
-
   "doc.loading": "Ouverture du document…",
   "doc.changed": "Ce fichier a été modifié en dehors de Nashir.",
   "doc.lossy": "Le fichier contenait des caractères invalides ; ils ont été remplacés.",
@@ -73,7 +67,6 @@
   "doc.rtl": "Droite à gauche",
   "doc.ltr": "Gauche à droite",
   "doc.frontMatter": "Métadonnées",
-
   "error.title": "Impossible d'ouvrir le document",
   "error.not_found": "Fichier introuvable. Il a peut-être été déplacé ou supprimé.",
   "error.not_a_file": "Ce chemin n'est pas un fichier.",
@@ -82,11 +75,9 @@
   "error.binary": "Ce fichier semble binaire, pas du texte.",
   "error.io": "Erreur de lecture : {message}",
   "error.notMarkdown": "Nashir a ignoré {n} fichier(s) non Markdown.",
-
   "image.remote": "Image de {host}",
   "image.load": "Charger l'image",
   "image.missing": "Impossible d'afficher l'image",
-
   "diagram.zoomIn": "Zoom avant",
   "diagram.zoomOut": "Zoom arrière",
   "diagram.fit": "Taille réelle",
@@ -100,7 +91,6 @@
   "diagram.internal": "Le diagramme n'a pas pu être dessiné.",
   "diagram.source": "Source",
   "diagram.label": "Diagramme {kind}",
-
   "settings.title": "Paramètres",
   "settings.appearance": "Apparence",
   "settings.theme": "Thème",
@@ -133,11 +123,15 @@
   "settings.about": "À propos de Nashir",
   "settings.version": "Version {version}",
   "settings.reset": "Rétablir les valeurs par défaut",
-
   "a11y.tab": "Document {name}",
   "a11y.heading": "Titre de niveau {level} : {text}",
   "a11y.opened": "{name} ouvert",
-
   "unit.kb": "Ko",
-  "unit.mb": "Mo"
+  "unit.mb": "Mo",
+  "settings.window": "Fenêtre",
+  "settings.startMode": "Au démarrage",
+  "settings.startMode.hint": "F11 bascule le plein écran à tout moment.",
+  "settings.startMode.maximized": "Agrandie",
+  "settings.startMode.fullscreen": "Plein écran",
+  "settings.startMode.normal": "Taille normale"
 }

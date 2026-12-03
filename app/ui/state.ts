@@ -34,7 +34,11 @@ export interface Settings {
   sidebar: boolean;
   sidebarTab: "contents" | "bookmarks";
   comfort: boolean;
+  /** How the window opens: maximized, full screen or its saved size. */
+  startMode: StartMode;
 }
+
+export type StartMode = "maximized" | "fullscreen" | "normal";
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
@@ -50,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebar: true,
   sidebarTab: "contents",
   comfort: false,
+  startMode: "maximized",
 };
 
 export const FONT_SIZES = { min: 12, max: 30 };

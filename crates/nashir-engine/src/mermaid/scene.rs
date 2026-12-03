@@ -180,6 +180,63 @@ fn label_dir(text: &str) -> &'static str {
     }
 }
 
+/// A user color (`#f9f`, `#ff99ff`, or a common color name) as a token the
+/// interface and the SVG exporter use as it is. Colors are interned, so a
+/// token is `&'static str` like the theme's; at most 256 distinct colors are
+/// kept per process (more are ignored).
+pub fn custom_color(spec: &str) -> Option<&'static str> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static POOL: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
+
+    let spec = spec.trim().trim_end_matches(';').to_ascii_lowercase();
+    let hex = if let Some(h) = spec.strip_prefix('#') {
+        match h.len() {
+            3 if h.chars().all(|c| c.is_ascii_hexdigit()) => {
+                let b: Vec<char> = h.chars().collect();
+                format!("#{0}{0}{1}{1}{2}{2}", b[0], b[1], b[2]).to_ascii_uppercase()
+            }
+            6 | 8 if h.chars().all(|c| c.is_ascii_hexdigit()) => format!("#{}", &h[..6]).to_ascii_uppercase(),
+            _ => return None,
+        }
+    } else {
+        match spec.as_str() {
+            "white" => "#FFFFFF",
+            "black" => "#000000",
+            "red" => "#FF0000",
+            "green" => "#008000",
+            "lime" => "#00FF00",
+            "blue" => "#0000FF",
+            "yellow" => "#FFFF00",
+            "orange" => "#FFA500",
+            "purple" => "#800080",
+            "pink" => "#FFC0CB",
+            "gray" | "grey" => "#808080",
+            "lightgray" | "lightgrey" => "#D3D3D3",
+            "darkgray" | "darkgrey" => "#A9A9A9",
+            "brown" => "#A52A2A",
+            "cyan" | "aqua" => "#00FFFF",
+            "magenta" | "fuchsia" => "#FF00FF",
+            "navy" => "#000080",
+            "teal" => "#008080",
+            "gold" => "#FFD700",
+            "silver" => "#C0C0C0",
+            _ => return None,
+        }
+        .to_owned()
+    };
+    let mut pool = POOL.get_or_init(Default::default).lock().ok()?;
+    if let Some(&t) = pool.get(&hex) {
+        return Some(t);
+    }
+    if pool.len() >= 256 {
+        return None;
+    }
+    let token: &'static str = Box::leak(hex.clone().into_boxed_str());
+    pool.insert(hex, token);
+    Some(token)
+}
+
 /// Formats a coordinate compactly.
 pub fn n(v: f32) -> String {
     let r = (v * 100.0).round() / 100.0;

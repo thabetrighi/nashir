@@ -31,7 +31,8 @@ print("Bonjour depuis Nashir !")
 flowchart LR
     A[Ouvrir] --> B{Markdown ?}
     B -->|Oui| C[Analyse en Rust]
-    B -->|Non| D[Message clair]
+    B -->|Non| D[Message clair]:::bad
+    classDef bad fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
 ```
 
 Bonne lecture ! 📖
