@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ناشر · Nashir — قارئ Markdown أصلي بالعربية أولاً</title>
-  <meta name="description" content="ناشر: قارئ Markdown أصلي وسريع، بالعربية أولاً. RTL حقيقي، مخططات Mermaid تُرسم محلياً، بحث يفهم العربية، ومحلي بالكامل. مجاني ومفتوح المصدر (MIT).">
+  <meta name="description" content="ناشر: قارئ Markdown سريع، بالعربية أولاً. اتجاه صحيح من اليمين إلى اليسار، مخططات تعمل دون إنترنت، بحث يفهم العربية، ومحلي بالكامل. مجاني ومفتوح المصدر (MIT).">
   <meta name="theme-color" content="#0F766E">
   <link rel="canonical" href="https://thabetrighi.github.io/nashir/">
   <link rel="icon" href="favicon.png">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nashir · ناشر">
   <meta property="og:title" content="Nashir · ناشر — a native, Arabic-first Markdown reader">
-  <meta property="og:description" content="Real RTL, native Mermaid diagrams, Arabic-aware search, fully local. Rust · Native Shell · MIT.">
+  <meta property="og:description" content="Correct right-to-left, offline diagrams, Arabic-aware search, fully local. Free and open source.">
   <meta property="og:url" content="https://thabetrighi.github.io/nashir/">
   <meta property="og:image" content="https://thabetrighi.github.io/nashir/brand/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -85,7 +85,7 @@
     .win .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
     .win .tab { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 2px 12px; font-size: 12px; }
     .win .tab.off { background: transparent; border-color: transparent; color: var(--muted); }
-    .win .main { display: grid; grid-template-columns: 150px 1fr; min-height: 340px; }
+    .win .main { display: grid; grid-template-columns: 150px 1fr; min-height: 300px; }
     .win .side { background: var(--sunken); border-inline-end: 1px solid var(--line); padding: 12px 8px; }
     .win .side b { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; margin: 0 8px 6px; }
     .win .side div { padding: 3px 8px; border-radius: 6px; color: var(--soft); font-size: 12px; }
@@ -99,7 +99,7 @@
     .win .mini img { display: block; width: 100%; height: auto; }
     .float { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
     .float.a { inset-inline-end: -14px; bottom: -18px; }
-    .float.b { inset-inline-start: 28px; top: -20px; }
+    .float.b { inset-inline-start: -22px; bottom: 74px; }
     .ok { color: var(--good); }
 
     /* stats */
@@ -152,7 +152,7 @@
     .assets { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .assets li a { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--page); }
     .assets li a:hover { border-color: var(--accent); text-decoration: none; }
-    .assets .name { font-weight: 700; }
+    .assets .name { font-weight: 700; white-space: nowrap; }
     .assets .meta { font-size: 13px; color: var(--muted); direction: ltr; overflow-wrap: anywhere; text-align: end; }
     .hero > *, .dl > *, .two > *, .stage > *, .compare > * { min-width: 0; }
     .assets .tagx { font-size: 11.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-inline-start: 8px; }
@@ -237,11 +237,11 @@
     <div class="wrap">
       <div class="hero">
         <div>
-          <span class="eyebrow">● <span data-lang="ar">مفتوح المصدر · MIT · <span id="ver-pill">v0.2.0</span></span><span data-lang="en">Open source · MIT · <span id="ver-pill-en">v0.2.0</span></span></span>
+          <span class="eyebrow">● <span data-lang="ar">مفتوح المصدر · MIT · <span id="ver-pill">v0.3.1</span></span><span data-lang="en">Open source · MIT · <span id="ver-pill-en">v0.3.1</span></span></span>
           <h1 data-lang="ar">اقرأ Markdown <em>بالعربية</em>، كما ينبغي أن يُقرأ.</h1>
           <h1 data-lang="en">Read Markdown <em>in Arabic</em>, the way it should read.</h1>
-          <p class="lead" data-lang="ar">ناشر قارئ مستندات أصلي وسريع. اتجاه حقيقي من اليمين إلى اليسار، ومخططات Mermaid تُرسم محلياً، وبحث يفهم العربية، وكل ذلك دون أن تغادر ملفاتك جهازك.</p>
-          <p class="lead" data-lang="en">Nashir is a native, fast document reader. True right-to-left layout, Mermaid diagrams drawn locally, Arabic-aware search — and your files never leave your device.</p>
+          <p class="lead" data-lang="ar">ناشر قارئ مستندات سريع وخفيف. اتجاه حقيقي من اليمين إلى اليسار، ومخططات تظهر دون إنترنت، وبحث يفهم العربية، وكل ذلك دون أن تغادر ملفاتك جهازك.</p>
+          <p class="lead" data-lang="en">Nashir is a fast, light document reader. True right-to-left layout, diagrams that work offline, Arabic-aware search — and your files never leave your device.</p>
           <div class="cta">
             <a class="btn primary" id="cta-download" href="https://github.com/thabetrighi/nashir/releases/latest">
               <span data-lang="ar">⤓ تنزيل لنظام Windows</span><span data-lang="en">⤓ Download for Windows</span>
@@ -252,8 +252,8 @@
           </div>
           <p class="note" data-lang="ar">Windows 10 (1809) و11 · مثبّت ونسخة محمولة · مجاني دائماً</p>
           <p class="note" data-lang="en">Windows 10 (1809) and 11 · Installer and portable · Free forever</p>
-          <div class="badges" aria-label="Technology">
-            <span class="badge">Rust</span><span class="badge">Native Shell 0.8</span><span class="badge">Direct2D · DirectWrite</span><span class="badge">No Electron</span>
+          <div class="badges" aria-label="Highlights">
+            <span class="badge" data-lang="ar">مجاني</span><span class="badge" data-lang="ar">يعمل دون إنترنت</span><span class="badge" data-lang="ar">بلا حساب</span><span class="badge" data-lang="en">Free</span><span class="badge" data-lang="en">Works offline</span><span class="badge" data-lang="en">No account</span>
           </div>
         </div>
 
@@ -288,7 +288,7 @@
               </div>
             </div>
           </div>
-          <div class="float a"><span class="ok">✓</span><span data-lang="ar">رُسم محلياً بلا متصفح</span><span data-lang="en">Drawn locally, no browser</span></div>
+          <div class="float a"><span class="ok">✓</span><span data-lang="ar">المخططات تظهر بلا إنترنت</span><span data-lang="en">Diagrams work offline</span></div>
           <div class="float b"><span class="ok">✓</span><span data-lang="ar">القوائم تتبع اتجاهها</span><span data-lang="en">Lists follow their direction</span></div>
         </div>
       </div>
@@ -306,24 +306,24 @@
         <p class="sub" data-lang="en">Built for reading: fast, calm, and respectful of your language and your files.</p>
         <div class="features">
           <div class="card feature"><div class="ico">ع</div>
-            <h3 data-lang="ar">RTL حقيقي</h3><h3 data-lang="en">Real RTL</h3>
-            <p data-lang="ar">اتجاه تلقائي لكل قسم وكل قائمة وجدول واقتباس، وفقرات مختلطة، وأكواد ومسارات وأرقام تبقى سليمة.</p>
-            <p data-lang="en">Direction per section, list, table and quote; mixed paragraphs; code, paths and numbers stay intact.</p>
+            <h3 data-lang="ar">عربية صحيحة</h3><h3 data-lang="en">Proper Arabic</h3>
+            <p data-lang="ar">كل قائمة وجدول واقتباس يأخذ اتجاهه الصحيح تلقائياً، والنص العربي المختلط بالإنجليزي يبقى مرتباً.</p>
+            <p data-lang="en">Every list, table and quote gets the right direction automatically, and mixed Arabic–English text stays tidy.</p>
           </div>
           <div class="card feature"><div class="ico">⌕</div>
             <h3 data-lang="ar">بحث يفهم العربية</h3><h3 data-lang="en">Arabic-aware search</h3>
-            <p data-lang="ar">يتجاهل التشكيل والتطويل والهمزات والتاء المربوطة، مع عدّاد ومقتطفات وتمييز.</p>
-            <p data-lang="en">Ignores diacritics, tatweel, hamza and taa-marbuta variants, with counts, snippets and highlights.</p>
+            <p data-lang="ar">يجد الكلمة سواء كُتبت بتشكيل أو بدونه، وبأي شكل للهمزة، مع عدّاد وتمييز للنتائج.</p>
+            <p data-lang="en">Finds words however they're written — with or without diacritics or hamza — and shows counts and highlights.</p>
           </div>
           <div class="card feature"><div class="ico">◇</div>
-            <h3 data-lang="ar">Mermaid محلياً</h3><h3 data-lang="en">Native Mermaid</h3>
-            <p data-lang="ar">13 نوعاً يرسمها محرك Rust دون متصفح، بنص عربي وألوان classDef وتكبير وتصدير SVG.</p>
-            <p data-lang="en">13 types laid out by a Rust engine — no browser — with Arabic labels, classDef colors, zoom and SVG export.</p>
+            <h3 data-lang="ar">مخططات جاهزة</h3><h3 data-lang="en">Built-in diagrams</h3>
+            <p data-lang="ar">13 نوعاً من المخططات تظهر مباشرة من النص، بالعربية، مع تكبير وتحريك بأداة اليد وتصدير كصورة.</p>
+            <p data-lang="en">13 kinds of diagrams appear straight from text, in Arabic, with zoom, a hand tool to move around, and export as an image.</p>
           </div>
           <div class="card feature"><div class="ico">⚡</div>
             <h3 data-lang="ar">سريع مع الملفات الكبيرة</h3><h3 data-lang="en">Fast on large files</h3>
-            <p data-lang="ar">قائمة افتراضية تعرض ما يظهر فقط؛ التحليل والبحث في خيوط خلفية دون تجميد.</p>
-            <p data-lang="en">A virtualized list renders only what's visible; parsing and search run on background threads.</p>
+            <p data-lang="ar">تُفتح الملفات الكبيرة بسرعة، ويبقى التطبيق سلساً أثناء البحث والتحميل.</p>
+            <p data-lang="en">Large files open quickly, and the app stays smooth while you search and load.</p>
           </div>
           <div class="card feature"><div class="ico">☰</div>
             <h3 data-lang="ar">تنقل مريح</h3><h3 data-lang="en">Easy navigation</h3>
@@ -334,6 +334,21 @@
             <h3 data-lang="ar">قراءة على مقاسك</h3><h3 data-lang="en">Reading, your way</h3>
             <p data-lang="ar">الخط والتباعد والعرض، وسمات فاتحة وورقية وداكنة، ووضع مريح، وفتح مكبّر أو بملء الشاشة.</p>
             <p data-lang="en">Fonts, spacing and measure; light, paper and dark themes; comfort mode; open maximized or full screen.</p>
+          </div>
+          <div class="card feature"><div class="ico">↻</div>
+            <h3 data-lang="ar">تحديث تلقائي</h3><h3 data-lang="en">Stays up to date</h3>
+            <p data-lang="ar">يخبرك ناشر حين يصدر إصدار جديد، ويحدّث نفسه بنقرة واحدة بعد التحقق من الملف.</p>
+            <p data-lang="en">Nashir tells you when a new version is out and updates itself in one click, after checking the download.</p>
+          </div>
+          <div class="card feature"><div class="ico">⛨</div>
+            <h3 data-lang="ar">خصوصية كاملة</h3><h3 data-lang="en">Truly private</h3>
+            <p data-lang="ar">لا حساب ولا تتبّع. ملفاتك تبقى على جهازك، والصور البعيدة لا تُحمَّل إلا بإذنك.</p>
+            <p data-lang="en">No account, no tracking. Your files stay on your device, and remote images load only if you allow them.</p>
+          </div>
+          <div class="card feature"><div class="ico">⤓</div>
+            <h3 data-lang="ar">نسخ وتصدير</h3><h3 data-lang="en">Copy and export</h3>
+            <p data-lang="ar">انسخ مصدر أي مخطط أو صدّره بصيغة SVG، وانسخ الأكواد بنقرة.</p>
+            <p data-lang="en">Copy any diagram's source or export it as SVG, and copy code with a click.</p>
           </div>
         </div>
       </section>
@@ -355,9 +370,9 @@
       </section>
 
       <section id="diagrams">
-        <h2 data-lang="ar">مخططات تُرسم محلياً</h2><h2 data-lang="en">Diagrams, drawn locally</h2>
-        <p class="sub" data-lang="ar">هذه الرسوم أنتجها محرك ناشر نفسه من شيفرة Mermaid المعروضة بجانبها — لا خدمة خارجية ولا متصفح.</p>
-        <p class="sub" data-lang="en">These drawings were produced by Nashir's own engine from the Mermaid source beside them — no external service, no browser.</p>
+        <h2 data-lang="ar">مخططات من نص بسيط</h2><h2 data-lang="en">Diagrams from plain text</h2>
+        <p class="sub" data-lang="ar">اكتب المخطط كنص عادي ويظهر رسماً. هذه الأمثلة رُسمت داخل ناشر نفسه، وبجانب كل منها نصّه.</p>
+        <p class="sub" data-lang="en">Write a diagram as plain text and it appears as a drawing. These examples were drawn by Nashir itself, with their text beside them.</p>
         <div class="tabs" role="tablist" id="dtabs"></div>
         <div class="stage">
           <pre class="card" id="dsrc" tabindex="0"></pre>
@@ -389,7 +404,7 @@
               <li data-lang="ar">افتح أي ملف <code>.md</code> بالنقر المزدوج.</li>
               <li data-lang="en">Open any <code>.md</code> file by double-clicking it.</li>
             </ol>
-            <div class="cmd"><code>certutil -hashfile Nashir-setup.exe SHA256</code><button type="button" id="copy">Copy</button></div>
+            <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted);font-size:14px"><span data-lang="ar">التحقق من الملف (اختياري)</span><span data-lang="en">Verify the file (optional)</span></summary><p class="note" style="margin:12px 0 0" data-lang="ar">مجاميع التحقق (SHA-256) منشورة مع كل إصدار في <a href="https://github.com/thabetrighi/nashir/releases/latest">صفحة الإصدارات</a>.</p><p class="note" style="margin:12px 0 0" data-lang="en">SHA-256 checksums are published with every release on the <a href="https://github.com/thabetrighi/nashir/releases/latest">releases page</a>.</p><div class="cmd"><code>certutil -hashfile Nashir-setup.exe SHA256</code><button type="button" id="copy">Copy</button></div></details>
           </div>
         </div>
 
@@ -398,7 +413,7 @@
             <tr><th data-lang="ar">المنصة</th><th data-lang="en">Platform</th><th data-lang="ar">الحالة</th><th data-lang="en">Status</th></tr>
             <tr><td>Windows 10 / 11 (x64)</td><td class="yes" data-lang="ar">مدعومة رسمياً</td><td class="yes" data-lang="en">Officially supported</td></tr>
             <tr><td>macOS 14+ (Apple silicon)</td><td class="soon" data-lang="ar">تجريبية</td><td class="soon" data-lang="en">Experimental</td></tr>
-            <tr><td>Linux (GTK 4.14+)</td><td class="soon" data-lang="ar">تجريبية، قيد العمل</td><td class="soon" data-lang="en">Experimental, in progress</td></tr>
+            <tr><td>Linux</td><td class="soon" data-lang="ar">تجريبية، قيد العمل</td><td class="soon" data-lang="en">Experimental, in progress</td></tr>
             <tr><td>Android · iOS</td><td class="soon" data-lang="ar">التخطيط جاهز، البناء لم يُتحقق منه بعد</td><td class="soon" data-lang="en">Layout ready, builds not yet verified</td></tr>
           </table>
         </div>
@@ -436,15 +451,15 @@
         <details><summary><span data-lang="ar">هل ناشر محرر؟</span><span data-lang="en">Is Nashir an editor?</span></summary>
           <p data-lang="ar">لا. ناشر قارئ: يعرض المستندات بدقة وسرعة. التحرير مخطط له لاحقاً (انظر خارطة الطريق).</p>
           <p data-lang="en">No. Nashir is a reader: it shows documents accurately and quickly. Editing is on the roadmap.</p></details>
-        <details><summary><span data-lang="ar">لماذا ليس Electron أو متصفحاً مدمجاً؟</span><span data-lang="en">Why not Electron or an embedded browser?</span></summary>
-          <p data-lang="ar">ناشر مبني على Native Shell بنواة Rust ومكوّنات نظام أصلية، فيبدأ بسرعة ويستهلك ذاكرة أقل، ونصوصه العربية تُشكَّل بمحرك نصوص النظام نفسه.</p>
-          <p data-lang="en">Nashir is built on Native Shell with a Rust core and native system components, so it starts fast, uses less memory, and shapes Arabic with the system's own text engine.</p></details>
-        <details><summary><span data-lang="ar">هل تعمل مخططات Mermaid دون إنترنت؟</span><span data-lang="en">Do Mermaid diagrams work offline?</span></summary>
-          <p data-lang="ar">نعم. يرسمها محرك Rust مدمج في التطبيق. يغطي 13 نوعاً؛ وما لا يدعمه يُعرض كمصدر مع رسالة واضحة.</p>
-          <p data-lang="en">Yes. A Rust engine inside the app draws them. It covers 13 types; anything else is shown as source with a clear message.</p></details>
+        <details><summary><span data-lang="ar">لماذا ناشر خفيف وسريع؟</span><span data-lang="en">Why is Nashir light and fast?</span></summary>
+          <p data-lang="ar">ناشر تطبيق أصلي لا يحمل متصفحاً بداخله، فيبدأ بسرعة ويستهلك ذاكرة قليلة، وتُعرض العربية بمحرك النصوص الخاص بنظامك.</p>
+          <p data-lang="en">Nashir is a native app that doesn't carry a browser inside, so it starts fast, uses little memory and shows Arabic with your system's own text engine.</p></details>
+        <details><summary><span data-lang="ar">هل تعمل المخططات دون إنترنت؟</span><span data-lang="en">Do diagrams work offline?</span></summary>
+          <p data-lang="ar">نعم، تُرسم داخل التطبيق دون اتصال. يدعم 13 نوعاً، وما لا يدعمه يظهر كنص مع رسالة واضحة.</p>
+          <p data-lang="en">Yes, they're drawn inside the app with no connection. 13 kinds are supported; anything else shows as text with a clear message.</p></details>
         <details><summary><span data-lang="ar">لماذا يحذّرني SmartScreen؟</span><span data-lang="en">Why does SmartScreen warn me?</span></summary>
-          <p data-lang="ar">الإصدارات غير موقّعة برقم Authenticode حتى الآن، فيحذّر Windows من أي برنامج جديد. يمكنك مقارنة SHA-256 بالمنشور مع الإصدار، والشيفرة كاملة مفتوحة.</p>
-          <p data-lang="en">Releases aren't Authenticode-signed yet, so Windows warns about any new program. You can compare SHA-256 with the published value, and all the code is open.</p></details>
+          <p data-lang="ar">الإصدارات غير موقّعة رقمياً حتى الآن، فيحذّر Windows من أي برنامج جديد. يمكنك مقارنة الملف بمجموع التحقق المنشور مع الإصدار، والشيفرة كلها مفتوحة.</p>
+          <p data-lang="en">Releases aren't digitally signed yet, so Windows warns about any new program. You can check the file against the published checksum, and all the code is open.</p>
         <details><summary><span data-lang="ar">كيف أساهم؟</span><span data-lang="en">How can I contribute?</span></summary>
           <p data-lang="ar">الترجمة وميزات Mermaid والاختبارات والتوثيق كلها بداية جيدة، ولا تحتاج Windows لمعظمها. راجع CONTRIBUTING على GitHub.</p>
           <p data-lang="en">Translations, Mermaid features, tests and docs are all good first steps, and most need no Windows. See CONTRIBUTING on GitHub.</p></details>
@@ -471,7 +486,6 @@
           <a href="https://github.com/thabetrighi/nashir/blob/main/CHANGELOG.md">Changelog</a>
           <a href="https://github.com/thabetrighi/nashir/tree/main/docs">Docs</a>
           <a href="https://github.com/thabetrighi/nashir/blob/main/SECURITY.md">Security</a>
-          <a href="https://nsh.dev">Built with Native Shell</a>
         </nav>
       </div>
     </div>
@@ -523,8 +537,8 @@
         {
           "id": "styled-flow",
           "name": {
-            "ar": "ألوان classDef",
-            "en": "classDef colors"
+            "ar": "مخطط ملوّن",
+            "en": "Colored flowchart"
           },
           "src": "flowchart LR\n    A[Start]:::good --> B{Valid?}\n    B -- yes --> C[Render]:::good\n    B -- no --> D[Show error]:::bad\n    classDef good fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b\n    classDef bad fill:#fee2e2,stroke:#dc2626,stroke-dasharray: 5 3,color:#7f1d1d\n    style B fill:#fef3c7,stroke:#d97706"
         },
@@ -607,12 +621,12 @@
         });
         assets.forEach(function (a) {
           var info = label(a.name);
-          if (!info || !a.browser_download_url || a.browser_download_url.indexOf(BASE) !== 0) return;
+          if (!info || info.tag === "txt" || !a.browser_download_url || a.browser_download_url.indexOf(BASE) !== 0) return;
           var li = document.createElement("li"), link = document.createElement("a"), name = document.createElement("span"), meta = document.createElement("span");
           link.href = a.browser_download_url; link.rel = "noopener";
           name.className = "name"; name.textContent = info.t[html.lang] || info.t.en;
           var tg = document.createElement("span"); tg.className = "tagx"; tg.textContent = info.tag; name.appendChild(tg);
-          meta.className = "meta"; meta.textContent = a.name + " · " + fmtSize(a.size);
+          meta.className = "meta"; meta.textContent = fmtSize(a.size); meta.title = a.name;
           link.appendChild(name); link.appendChild(meta); li.appendChild(link); list.appendChild(li);
           if (info.main) { $("cta-download").href = a.browser_download_url; }
         });
