@@ -4,7 +4,7 @@
 
 ## Versioning
 
-Nashir follows [Semantic Versioning](https://semver.org/). The version appears in `app/nsh.json` (with a build number that must grow), both `Cargo.toml`s, `app/ui/SettingsDialog.tsx` and the installer script. One command keeps them together:
+Nashir follows [Semantic Versioning](https://semver.org/). The version appears in `app/nsh.json` (with a build number that must grow), both `Cargo.toml`s, `app/ui/version.ts` and the installer script. One command keeps them together:
 
 ```sh
 python3 scripts/version.py set 0.2.0     # writes every file, bumps nsh.json "build"

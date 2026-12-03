@@ -7,7 +7,7 @@ import { t } from "./i18n";
 import { Logo } from "./Logo";
 import { openDialog } from "./actions";
 import { Menu } from "nsh/desktop";
-import { forgetRecent, openPaths, openWelcome, recent, type RecentEntry } from "./state";
+import { forgetRecent, openPaths, openWelcome, recent, type RecentEntry, settings } from "./state";
 import { palette } from "./theme";
 
 const SHORTCUTS: [string, string][] = [
@@ -83,7 +83,7 @@ export function EmptyState(props: { dropping: boolean }) {
             {recent().length === 0 ? (
               <Text style={{ fontSize: 13.5, color: p().textMuted, paddingHorizontal: 12, paddingVertical: 8 }}>{t("empty.noRecent")}</Text>
             ) : (
-              <Each of={recent().slice(0, 7)} key={(r: RecentEntry) => r.path}>
+              <Each of={recent().slice(0, settings().recentLimit)} key={(r: RecentEntry) => r.path}>
                 {(entry) => <RecentRow entry={entry} />}
               </Each>
             )}

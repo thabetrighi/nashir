@@ -13,7 +13,7 @@ import { closeDrawer, compact, drawerOpen, insets, phone, sidebarVisible, toggle
 import { launchPaths, markdownPaths } from "./ui/native";
 import { ErrorView, LoadingView, Reader } from "./ui/Reader";
 import { SearchBar } from "./ui/SearchBar";
-import { SettingsDialog } from "./ui/SettingsDialog";
+import { openSettings, SettingsDialog } from "./ui/SettingsDialog";
 import { Sidebar } from "./ui/Sidebar";
 import {
   activeKey,
@@ -42,6 +42,8 @@ import {
 import { StatusBar } from "./ui/StatusBar";
 import { palette } from "./ui/theme";
 import { TITLE_BAR_HEIGHT, TitleBar } from "./ui/TitleBar";
+import { UpdateBanner, UpdateNotes } from "./ui/UpdateBanner";
+import { checkForUpdates, checkOnStart } from "./ui/updates";
 
 const dropping = signal(false);
 
@@ -114,6 +116,7 @@ function App() {
       }}
     >
       <TitleBar />
+      <UpdateBanner />
       <View style={{ flex: 1, flexDirection: "row" }}>
         {showSidebar() && !compact() ? (
           <Each of={[`${activeKey()}:${activeTab()?.meta?.id}`]} key={(k: string) => k}>
@@ -130,7 +133,7 @@ function App() {
           </View>
         ) : null}
       </View>
-      {settings().comfort ? null : <StatusBar />}
+      {settings().comfort || !settings().showStatusBar ? null : <StatusBar />}
       {dropping() && activeTab() ? (
         <View
           style={{ pointerEvents: "none", position: "absolute", top: TITLE_BAR_HEIGHT, start: 0, end: 0, bottom: 0, backgroundColor: p().overlay, alignItems: "center", justifyContent: "center" }}
@@ -142,6 +145,7 @@ function App() {
       ) : null}
       <Toasts />
       <SettingsDialog />
+      <UpdateNotes />
     </View>
   );
 }
@@ -213,7 +217,7 @@ effect(() => {
         },
         { role: "toggleFullScreen" as const, label: t("action.fullscreen") },
         { type: "separator" as const },
-        { label: `${t("action.settings")}…`, shortcut: "mod+,", onSelect: () => settingsOpen.set(true) },
+        { label: `${t("action.settings")}…`, shortcut: "mod+,", onSelect: () => openSettings() },
       ],
     },
     {
@@ -231,7 +235,8 @@ effect(() => {
       label: t("menu.help"),
       submenu: [
         { label: t("action.welcome"), shortcut: "f1", onSelect: openWelcome },
-        { label: t("settings.about"), onSelect: () => settingsOpen.set(true) },
+        { label: t("action.checkUpdates"), onSelect: () => checkForUpdates(true) },
+        { label: t("settings.about"), onSelect: () => openSettings("about") },
       ],
     },
   ]);
@@ -262,7 +267,7 @@ keymap.bind({
   "alt+down": () => stepHeading(1),
   "alt+up": () => stepHeading(-1),
   "mod+d": () => bookmarkCurrent(),
-  "mod+,": () => settingsOpen.set(true),
+  "mod+,": () => openSettings(),
   f1: () => openWelcome(),
 });
 
@@ -303,6 +308,7 @@ async function start() {
     await openWelcome();
   }
   startWatching();
+  setTimeout(checkOnStart, 4000);
 }
 
 start();

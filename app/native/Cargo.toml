@@ -1,7 +1,7 @@
 [package]
 name = "nashir-native"
 description = "Nashir's NSH native module: exposes the Rust engine (documents, search, Mermaid) and desktop services (file dialogs, launch arguments) to the TSX interface as `nashir/native`."
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 publish = false
@@ -15,6 +15,7 @@ futures-channel = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 log = "0.4"
+sha2 = "0.11"
 
 # Headless UI tests: App.tsx built against NSH's and this crate's sets, run
 # on the real engine without a window (`cargo test`).

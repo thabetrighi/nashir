@@ -47,3 +47,7 @@ Nashir uses NSH's `Storage` (string keys → JSON strings, up to 5 MB). On Windo
 ## Resetting
 
 Settings → *Restore defaults* resets the reading and appearance settings. To erase everything, close Nashir and delete the `%APPDATA%\app.nashir.reader` folder. Uninstalling keeps it (it is the user's data).
+
+## Settings added in 0.3.0
+
+`autoUpdate` (default on), `skippedVersion`, `lastUpdateCheck`, `showStatusBar`, `watchFiles`, `diagramFit` (`fit` | `actual`), `diagramMotion`, `recentLimit` (5, 10 or 20). Settings pages: General, Appearance, Reading, Documents, Diagrams, Updates, Privacy, About.

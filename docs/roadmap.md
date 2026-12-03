@@ -20,7 +20,11 @@ NSH 0.8 targets Android 9+ and iOS 15+, and Nashir's layout adapts to narrow win
 | Very large documents | Sectioning a 50 MB file takes ≈ 1.5 s on a worker thread before the first section shows. | Streaming sectioning is planned. |
 | Fonts | No bundled Arabic font; Segoe UI (Windows) is the default. | Bundling e.g. IBM Plex Sans Arabic (OFL) is planned. |
 
-## Next (0.2)
+## Done in 0.3
+
+Update check and one-click install (Windows installer), tabbed settings, fit / zoom / pan / full-window diagrams.
+
+## Next
 
 - Single-instance with tabs from file association.
 - PNG export of diagrams; copy diagram as image.

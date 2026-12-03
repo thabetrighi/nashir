@@ -36,6 +36,22 @@ export interface Settings {
   comfort: boolean;
   /** How the window opens: maximized, full screen or its saved size. */
   startMode: StartMode;
+  /** Check GitHub Releases for a newer version when Nashir starts. */
+  autoUpdate: boolean;
+  /** The version the person chose to ignore ("" for none). */
+  skippedVersion: string;
+  /** When the last check ran (ms since the epoch). */
+  lastUpdateCheck: number;
+  /** Show the status bar (document statistics) at the bottom. */
+  showStatusBar: boolean;
+  /** Tell when an open file changes on disk. */
+  watchFiles: boolean;
+  /** How a diagram opens: fitted to the page's width, or at its natural size. */
+  diagramFit: "fit" | "actual";
+  /** Animate diagrams (flowing connectors, a gentle entrance). */
+  diagramMotion: boolean;
+  /** How many recent files the start page lists. */
+  recentLimit: number;
 }
 
 export type StartMode = "maximized" | "fullscreen" | "normal";
@@ -55,6 +71,14 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarTab: "contents",
   comfort: false,
   startMode: "maximized",
+  autoUpdate: true,
+  skippedVersion: "",
+  lastUpdateCheck: 0,
+  showStatusBar: true,
+  watchFiles: true,
+  diagramFit: "fit",
+  diagramMotion: true,
+  recentLimit: 10,
 };
 
 export const FONT_SIZES = { min: 12, max: 30 };
@@ -267,6 +291,7 @@ let watcher: ReturnType<typeof setInterval> | null = null;
 export function startWatching() {
   if (watcher) return;
   watcher = setInterval(() => {
+    if (!settings().watchFiles) return;
     for (const tab of tabs()) {
       if (tab.status === "ready" && tab.meta && !tab.changed && !tab.builtin && fileChanged(tab.meta.id)) {
         patchTab(tab.key, { changed: true });

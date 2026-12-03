@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = [
     ("Cargo.toml", r'(?m)^version = "([^"]+)"'),
     ("app/native/Cargo.toml", r'(?m)^version = "([^"]+)"'),
-    ("app/ui/SettingsDialog.tsx", r'export const VERSION = "([^"]+)"'),
+    ("app/ui/version.ts", r'export const VERSION = "([^"]+)"'),
     ("packaging/windows/nashir.iss", r'#define AppVersion "([^"]+)"'),
 ]
 

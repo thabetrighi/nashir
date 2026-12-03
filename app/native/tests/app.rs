@@ -264,6 +264,9 @@ fn diagrams_zoom_and_expand() {
     app.wait_for("Welcome to Nashir").unwrap();
     app.drop_files("id:reader", vec![file_url(&doc)]).unwrap();
     app.wait_for("Start").unwrap();
+    // Diagrams open fitted to the page; the percentage resets them to 100 %.
+    app.press("label:Actual size (100%)").unwrap();
+    app.wait_for("100%").unwrap();
     app.press("label:Zoom in").unwrap();
     app.wait_for("125%").unwrap();
     app.press("label:Expand").unwrap();
@@ -280,6 +283,7 @@ fn themes_and_comfort_mode() {
     let mut app = desktop("en-US");
     app.wait_for("Welcome to Nashir").unwrap();
     app.press("label:Settings (Ctrl+,)").unwrap();
+    app.press("label:Appearance").unwrap();
     app.press("label:Paper").unwrap();
     app.press("label:Dark").unwrap();
     app.press("label:Comfort reading mode").unwrap();
@@ -312,6 +316,38 @@ fn settings_offer_the_start_mode_and_fit_a_phone() {
     app.wait_for("عند الفتح").unwrap();
     assert!(app.shows("ملء الشاشة"));
     assert!(app.shows("حجم عادي"));
+}
+
+#[test]
+fn settings_pages_group_the_options() {
+    let mut app = desktop("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    app.press("label:Settings (Ctrl+,)").unwrap();
+    for (page, option) in [
+        ("Reading", "Text size"),
+        ("Documents", "Tell me when a file changes"),
+        ("Diagrams", "Fit to width"),
+        ("Updates", "Check for updates automatically"),
+        ("Privacy", "Nashir is fully local: it never sends your documents or usage data anywhere, and needs no account or internet connection to read."),
+        ("About", "Restore defaults"),
+    ] {
+        app.press(&format!("label:{page}")).unwrap();
+        app.wait_for(option).unwrap_or_else(|e| panic!("{page}: {e}"));
+    }
+    // The Updates page offers a manual check.
+    app.press("label:Updates").unwrap();
+    assert!(app.shows("Check for updates"));
+}
+
+#[test]
+fn the_status_bar_can_be_hidden() {
+    let mut app = desktop("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    assert!(app.shows("Left to right"));
+    app.press("label:Settings (Ctrl+,)").unwrap();
+    app.press("label:Status bar").unwrap();
+    app.press_key("escape").unwrap();
+    app.wait_for_gone("Left to right", Duration::from_secs(5)).unwrap();
 }
 
 /// The `(x, width)` of the laid-out text view whose text is `text`.

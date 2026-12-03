@@ -6,6 +6,20 @@ All notable changes to Nashir are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+Right-to-left lists fixed at the root, automatic updates, redesigned settings and a better diagram viewer.
+
+### Added
+
+- **Updates:** Nashir checks GitHub Releases at start-up (at most every 6 hours, can be turned off) and shows a banner with *Update now*, *What's new*, *Skip this version* and *Later*. The installer is downloaded, checked against the release's published SHA-256 and, on an installed Windows copy, run silently so the app restarts updated. Portable copies open the download page. *Help → Check for updates…* and the Updates settings page check on demand.
+- **Settings:** a side menu with icons (tabs along the top on a phone) with pages General, Appearance, Reading, Documents, Diagrams, Updates, Privacy and About. New options: status bar, number of recent files, file-change notifications, diagram fit and motion, automatic updates.
+- **Diagrams:** fit to width (now the default, switchable), Ctrl + wheel and pinch zoom, a full-window view with drag-to-move, a fit button, a fade-in entrance and flowing connectors under the pointer.
+
+### Fixed
+
+- Bullets and quote bars of right-to-left lists were drawn at the left edge (the text view positions them physically); they now sit on the right, covered by a geometry test.
+
 ## [0.2.0] - 2026-12-03
 
 Native Shell 0.8, correct direction for lists, more diagrams, a phone-ready layout and a redesigned website.

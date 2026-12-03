@@ -4,11 +4,21 @@
 
 ## Privacy commitments
 
-- **No account, no telemetry, no analytics.** Nashir contains no tracking code and makes no network request on its own.
+- **No account, no telemetry, no analytics.** Nashir contains no tracking code and makes one network request on its own: the update check (below), which can be turned off.
 - **No uploads.** Documents are read from disk and stay in memory in the native module.
 - **Works offline.** Reading, search, diagrams and export need no connection.
 - **Remote images are opt-in.** A document referencing `https://…/image.png` would reveal to that server that you opened it; Nashir shows a placeholder naming the host until you click *Load image* or enable *Load images from the internet* in Settings.
 - **Local storage only.** See [Settings & storage](settings-and-storage.md) for exactly what is saved.
+
+## Updates
+
+At start-up (at most every 6 hours; *Settings → Updates* turns it off) Nashir asks `api.github.com/repos/thabetrighi/nashir/releases/latest` for the newest release. The request carries no identifier beyond a fixed `User-Agent`. When you choose *Update now*:
+
+1. the installer for your system is downloaded from the release's assets;
+2. its SHA-256 is compared with the `SHA256SUMS-*.txt` file published in the same release; a missing or mismatching checksum aborts and nothing is run;
+3. only an *installed* Windows copy (the one with `unins000.exe` beside it) runs the installer, silently, closing and restarting Nashir. Portable copies, macOS and Linux open the release page instead.
+
+The checksum comes from the same GitHub release as the installer, so it protects against corrupted or truncated downloads, not against a compromised release; Authenticode signing (see the release guide) is the answer to that.
 
 ## Capabilities
 
@@ -16,7 +26,7 @@ NSH denies everything an app does not declare. `app/nsh.json`:
 
 | Capability | Why |
 |---|---|
-| `network.hosts: ["*"]` | Only for remote images, after the user allows them. |
+| `network.hosts: ["*"]` | Remote images (after the user allows them) and the update check / download from GitHub. |
 | `clipboard: true` | Copy buttons (code blocks, diagram sources, file paths). Copying selected text needs no capability. |
 | `openUrl: https, http, mailto` | Opening links in the browser / mail app. `file:`, `javascript:`, `data:` and others are refused by NSH. |
 
