@@ -34,7 +34,7 @@ jobs:
           cp brand/png/icon-32.png public/favicon.png
           cp brand/png/icon-256.png public/apple-touch-icon.png
           touch public/.nojekyll
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
