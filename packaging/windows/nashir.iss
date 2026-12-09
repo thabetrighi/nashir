@@ -13,7 +13,7 @@
 ; (the release workflow does this when its signing secrets are set).
 
 #ifndef AppVersion
-  #define AppVersion "0.3.1"
+  #define AppVersion "0.4.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\app\.nsh\out\Nashir"
