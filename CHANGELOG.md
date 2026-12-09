@@ -6,6 +6,13 @@ All notable changes to Nashir are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-09
+
+### Added
+
+- **Command palette** (Ctrl+P or Ctrl+K, or the button in the title bar): run any command, jump to a heading, switch to an open document or open a recent file by typing a few letters.
+- README, website and shortcut docs describe editing.
+
 ## [0.4.1] - 2026-12-09
 
 ### Changed

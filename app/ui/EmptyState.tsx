@@ -11,6 +11,7 @@ import { forgetRecent, newDocument, openPaths, pasteDocument, openWelcome, recen
 import { palette } from "./theme";
 
 const SHORTCUTS: [string, string][] = [
+  ["Ctrl + P", "action.palette"],
   ["Ctrl + N", "action.new"],
   ["Ctrl + O", "action.open"],
   ["Ctrl + S", "action.save"],

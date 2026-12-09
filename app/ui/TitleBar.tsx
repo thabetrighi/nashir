@@ -10,6 +10,7 @@ import { hitSize, phone, sidebarVisible, toggleSidebar } from "./layout";
 import { Logo } from "./Logo";
 import { copyPath, openDialog } from "./actions";
 import { newDocument } from "./state";
+import { openPalette } from "./Palette";
 import {
   activeKey,
   closeOtherTabs,
@@ -146,6 +147,7 @@ export function TitleBar() {
         <IconButton icon="open" label={t("action.open")} size={16} onPress={openDialog} />
       </Scroll>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+        <IconButton icon="command" label={`${t("action.palette")} (Ctrl+P)`} onPress={openPalette} />
         <IconButton icon="search" label={`${t("action.search")} (Ctrl+F)`} active={searchOpen()} disabled={!tabs().length} onPress={() => searchOpen.set(!searchOpen())} />
         <IconButton icon="sidebar" label={`${t("action.sidebar")} (Ctrl+B)`} active={sidebarVisible()} onPress={toggleSidebar} />
         {phone() ? null : (

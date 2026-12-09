@@ -8,7 +8,12 @@ All shortcuts are bound once with NSH's `keymap` in `app/App.tsx` (which takes p
 
 | Shortcut | Action |
 |---|---|
+| <kbd>Ctrl</kbd>+<kbd>N</kbd> | New document |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> | New document from the clipboard |
 | <kbd>Ctrl</kbd>+<kbd>O</kbd> | Open document(s) |
+| <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> | Save / Save as |
+| <kbd>Ctrl</kbd>+<kbd>E</kbd> | Switch between reading and editing |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd> | Command palette |
 | <kbd>Ctrl</kbd>+<kbd>W</kbd> | Close current document |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> | Reopen last closed document |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | Reload document from disk |

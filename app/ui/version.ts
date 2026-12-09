@@ -1,3 +1,3 @@
 // The app version: kept in step with nsh.json and Cargo.toml by scripts/version.py.
 
-export const VERSION = "0.4.1";
+export const VERSION = "0.4.2";

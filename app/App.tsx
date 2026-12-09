@@ -7,6 +7,7 @@
 import { computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
 import { currentWindow, isAvailable, Menu } from "nsh/desktop";
 import { bookmarkCurrent, openDialog, stepHeading } from "./ui/actions";
+import { CommandPalette, openPalette } from "./ui/Palette";
 import { CloseConfirm, DocBar, Workspace } from "./ui/Editor";
 import { EmptyState } from "./ui/EmptyState";
 import { LANGUAGES, lang, t, uiRtl } from "./ui/i18n";
@@ -163,6 +164,7 @@ function App() {
       <Toasts />
       <SettingsDialog />
       <CloseConfirm />
+      <CommandPalette />
       <UpdateNotes />
     </View>
   );
@@ -185,6 +187,7 @@ effect(() => {
         { label: t("action.new"), shortcut: "mod+n", onSelect: () => newDocument() },
         { label: t("action.paste"), shortcut: "mod+shift+v", onSelect: () => pasteDocument() },
         { label: `${t("action.open")}…`, shortcut: "mod+o", onSelect: openDialog },
+        { label: t("action.palette"), shortcut: "mod+p", onSelect: openPalette },
         { label: t("action.save"), shortcut: "mod+s", disabled: !tab || tab.builtin, onSelect: () => tab && saveTab(tab.key) },
         { label: t("action.saveAs"), shortcut: "mod+shift+s", disabled: !tab || tab.builtin, onSelect: () => tab && saveTab(tab.key, true) },
         {
@@ -270,6 +273,9 @@ effect(() => {
 // so the menu above only displays them.
 keymap.bind({
   "mod+o": () => openDialog(),
+  "mod+p": () => openPalette(),
+  "mod+shift+p": () => openPalette(),
+  "mod+k": () => openPalette(),
   "mod+n": () => newDocument(),
   "mod+shift+v": () => pasteDocument(),
   "mod+s": () => {

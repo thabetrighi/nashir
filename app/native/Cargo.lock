@@ -2350,7 +2350,7 @@ dependencies = [
 
 [[package]]
 name = "nashir-engine"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2358,7 +2358,7 @@ dependencies = [
 
 [[package]]
 name = "nashir-native"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "futures-channel",
  "log",

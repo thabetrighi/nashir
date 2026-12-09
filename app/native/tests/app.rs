@@ -474,3 +474,20 @@ fn switching_to_edit_and_split_is_quick() {
         eprintln!("type after parse in {view}: {:?}", started.elapsed());
     }
 }
+
+#[test]
+fn the_command_palette_runs_commands_and_jumps_to_headings() {
+    let mut app = desktop("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    app.press_key("mod+p").unwrap();
+    app.wait_for("id:palette-input").unwrap();
+    assert!(app.shows("New document"), "{:?}", app.screen().texts());
+    app.type_text("id:palette-input", "new doc").unwrap();
+    app.press_key("enter").unwrap();
+    app.wait_for("id:editor").unwrap();
+    app.press_key("mod+p").unwrap();
+    app.type_text("id:palette-input", "nothing-matches-this").unwrap();
+    app.wait_for("Nothing matches.").unwrap();
+    app.press_key("escape").unwrap();
+    app.wait_for_gone("id:palette-input", Duration::from_secs(5)).unwrap();
+}

@@ -4,8 +4,8 @@
 
 # ناشر · Nashir
 
-**قارئ Markdown أصلي وسريع، بالعربية أولاً**
-*A native, fast, Arabic-first Markdown reader*
+**قارئ ومحرر Markdown أصلي وسريع، بالعربية أولاً**
+*A native, fast, Arabic-first Markdown reader and editor*
 
 [![CI](https://github.com/thabetrighi/nashir/actions/workflows/ci.yml/badge.svg)](https://github.com/thabetrighi/nashir/actions/workflows/ci.yml)
 [![Release](https://github.com/thabetrighi/nashir/actions/workflows/release.yml/badge.svg)](https://github.com/thabetrighi/nashir/releases)
@@ -24,12 +24,13 @@
 
 ## العربية
 
-**ناشر** قارئ Markdown سريع وخفيف لسطح المكتب، مصمّم للعربية أولاً. يعرض ملفاتك بدقة، ويفهم اتجاه النص الصحيح حتى داخل القوائم والجداول، ويرسم المخططات دون إنترنت. ليس محرراً، وكل شيء فيه محلي على جهازك.
+**ناشر** قارئ Markdown سريع وخفيف لسطح المكتب، مصمّم للعربية أولاً. يعرض ملفاتك بدقة، ويفهم اتجاه النص الصحيح حتى داخل القوائم والجداول، ويرسم المخططات دون إنترنت. ويمكنك أيضاً كتابة مستند جديد أو لصق Markdown من الحافظة وتحريره مع معاينة حية. كل شيء فيه محلي على جهازك.
 
 ### المزايا
 
 - **عربية صحيحة:** اتجاه كل قسم وقائمة وجدول واقتباس يُضبط تلقائياً، مع نصوص عربية وإنجليزية مختلطة.
-- **مخططات جاهزة:** 13 نوعاً من مخططات Mermaid تظهر من النص مباشرة، مع تكبير وتصغير وأداة يد للتنقل وعرض بملء النافذة وتصدير SVG.
+- **مخططات جاهزة:** 13 نوعاً من مخططات Mermaid تظهر من النص مباشرة، مع تكبير وتصغير وسحب للتنقل وعرض بملء النافذة وتصدير SVG.
+- **تحرير وكتابة:** مستند جديد أو لصق من الحافظة، وأوضاع قراءة ومقسوم وتحرير مع شريط تنسيق وحفظ تلقائي للمسودات ولوحة أوامر (Ctrl+P).
 - **بحث يفهم العربية:** يتجاهل التشكيل واختلاف الهمزات والتاء المربوطة، مع عدّ النتائج وتمييزها.
 - **تنقل مريح:** محتويات تلقائية وتبويبات وإشارات واستعادة الجلسة.
 - **سريع:** يفتح الملفات الكبيرة بسلاسة؛ النواة مكتوبة بلغة Rust.
@@ -60,12 +61,13 @@
 
 ## English
 
-**Nashir** (ناشر, *publisher*) is a fast, light Markdown reader for the desktop, designed Arabic-first. It shows your files accurately, gets text direction right even inside lists and tables, and draws diagrams offline. It is a reader, not an editor, and everything stays on your device.
+**Nashir** (ناشر, *publisher*) is a fast, light Markdown reader for the desktop, designed Arabic-first. It shows your files accurately, gets text direction right even inside lists and tables, and draws diagrams offline. You can also write a new document or paste Markdown from the clipboard and edit it with a live preview. Everything stays on your device.
 
 ### Highlights
 
 - **Proper Arabic:** every section, list, table and quote gets its own correct direction, with mixed Arabic and English text.
-- **Built-in diagrams:** 13 kinds of Mermaid diagrams appear straight from text, with zoom, a hand tool to move around, a full-window view and SVG export.
+- **Write and edit:** new documents, paste from the clipboard, Read / Split / Edit views with a formatting toolbar, draft recovery and a command palette (Ctrl+P).
+- **Built-in diagrams:** 13 kinds of Mermaid diagrams appear straight from text, with zoom, drag to move around, a full-window view and SVG export.
 - **Arabic-aware search:** ignores diacritics and hamza variants, with counts and highlights.
 - **Easy navigation:** automatic outline, tabs, bookmarks, restored sessions.
 - **Fast:** large files open smoothly; the core is written in Rust.
