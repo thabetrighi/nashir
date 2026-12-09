@@ -10,8 +10,13 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use nashir_engine::{highlight_markdown, load_path, search_document, Document, LoadOptions};
-use nsh_core::prelude::*;
+use nashir_engine::{
+    highlight_markdown, load_path, search_document, Document, LoadOptions, MARKDOWN_EXTENSIONS,
+};
+use nsh_core::{
+    file_dialog::{FileFilter, SaveDialog},
+    prelude::*,
+};
 use serde::Serialize;
 
 use crate::util::{background, base64, image_mime, path_from_uri};
@@ -81,6 +86,79 @@ impl Library {
         let (doc, bytes, modified, encoding, lossy) = parsed;
         let canonical = std::fs::canonicalize(&path).unwrap_or(path.clone());
         register(doc, strip_verbatim(&canonical), bytes, modified, encoding, lossy)
+    }
+
+    /// Opens `text` as a document: a new one (empty `path`, shown under
+    /// `name`) or the draft of the file at `path`. Resolves with its
+    /// metadata as JSON.
+    pub async fn open_text(path: String, name: String, text: String) -> Result<String, String> {
+        let (shown, modified) = if path.is_empty() {
+            (name, 0)
+        } else {
+            let p = path_from_uri(&path);
+            let modified = nashir_engine::loader::modified_ms(&p).unwrap_or(0);
+            (strip_verbatim(&p), modified)
+        };
+        let bytes = text.len() as u64;
+        let doc = background(move || Document::parse(text)).await?;
+        register(doc, shown, bytes, modified, "utf-8", false)
+    }
+
+    /// Replaces the text of document `id` (an edit): parses `text` on a
+    /// background thread and resolves with the metadata of the new
+    /// document, which takes the old one's place under a new id (the old id
+    /// is forgotten). Its file, if any, is untouched until `save`.
+    pub async fn update_text(id: u32, text: String) -> Result<String, String> {
+        let (path, modified) = with_doc(id, |o| (o.path.to_string_lossy().into_owned(), o.modified_ms))
+            .ok_or_else(|| "not_found".to_owned())?;
+        let bytes = text.len() as u64;
+        let doc = background(move || Document::parse(text)).await?;
+        let json = register(doc, path, bytes, modified, "utf-8", false)?;
+        if let Ok(mut s) = store().lock() {
+            s.remove(&id);
+        }
+        Ok(json)
+    }
+
+    /// The whole Markdown source of document `id` (what the editor shows).
+    pub fn source(id: u32) -> String {
+        with_doc(id, |o| o.doc.source.clone()).unwrap_or_default()
+    }
+
+    /// Writes document `id` to its file (UTF-8) and takes the write as the
+    /// file's new state, so it does not count as an outside change.
+    pub async fn save(id: u32) -> Result<(), String> {
+        let (path, source) = with_doc(id, |o| (o.path.clone(), o.doc.source.clone()))
+            .ok_or_else(|| "not_found".to_owned())?;
+        background(move || std::fs::write(&path, source).map_err(|e| format!("io:{e}"))).await??;
+        mark_saved(id, None);
+        Ok(())
+    }
+
+    /// Asks where to save document `id` (suggesting `name`), writes it
+    /// there and makes that its file. Resolves with the new path, or an
+    /// empty string when cancelled.
+    pub async fn save_as(id: u32, name: String) -> Result<String, String> {
+        let source = with_doc(id, |o| o.doc.source.clone()).ok_or_else(|| "not_found".to_owned())?;
+        let name = if MARKDOWN_EXTENSIONS.iter().any(|e| name.to_lowercase().ends_with(&format!(".{e}"))) {
+            name
+        } else {
+            format!("{name}.md")
+        };
+        let picked = pick_save_path(
+            SaveDialog::new()
+                .file_name(name)
+                .filter(FileFilter::new("Markdown", MARKDOWN_EXTENSIONS.iter().copied())),
+        )
+        .await?;
+        let Some(path) = picked else {
+            return Ok(String::new());
+        };
+        let target = path.clone();
+        background(move || std::fs::write(&target, source).map_err(|e| format!("io:{e}"))).await??;
+        let shown = strip_verbatim(&path);
+        mark_saved(id, Some(PathBuf::from(&shown)));
+        Ok(shown)
     }
 
     /// Opens Nashir's built-in welcome document in `lang` (`ar`, `en` or
@@ -207,6 +285,18 @@ impl Library {
     /// The number of open documents (for diagnostics and tests).
     pub fn open_count() -> u32 {
         store().lock().map(|s| s.len() as u32).unwrap_or(0)
+    }
+}
+
+/// After a write: the file (`path` if it changed) is current as of now.
+fn mark_saved(id: u32, path: Option<PathBuf>) {
+    if let Ok(mut s) = store().lock() {
+        if let Some(open) = s.get_mut(&id) {
+            if let Some(p) = path {
+                open.path = p;
+            }
+            open.modified_ms = nashir_engine::loader::modified_ms(&open.path).unwrap_or(0);
+        }
     }
 }
 

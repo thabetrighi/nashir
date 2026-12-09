@@ -405,3 +405,43 @@ fn list_bullets_sit_on_the_side_of_their_direction() {
         "an English bullet should be left of its text at {en_x}: {bullets:?}"
     );
 }
+
+#[test]
+fn a_new_document_can_be_typed_previewed_and_closing_asks_to_save() {
+    let mut app = desktop("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    app.press_key("mod+n").unwrap();
+    // A new document opens for editing, named Untitled.md.
+    app.wait_for("id:editor").unwrap();
+    assert!(app.shows("Untitled.md"), "{:?}", app.screen().texts());
+    app.type_text("id:editor", "# Hello draft\n\nSome **text**").unwrap();
+    // Unsaved edits show in the bar; split view previews the Markdown.
+    app.wait_for("Unsaved changes").unwrap();
+    app.press("label:Split").unwrap();
+    app.wait_for("Hello draft >> nth=1").unwrap();
+    // Closing asks first.
+    app.press_key("mod+w").unwrap();
+    app.wait_for("Save changes to Untitled.md?").unwrap();
+    app.press("label:Cancel").unwrap();
+    app.wait_for_gone("Save changes to Untitled.md?", Duration::from_secs(5))
+        .unwrap();
+    app.press_key("mod+w").unwrap();
+    app.press("label:Don't save").unwrap();
+    app.wait_for_gone("id:editor", Duration::from_secs(5)).unwrap();
+}
+
+#[test]
+fn the_expanded_diagram_has_a_clear_close_button() {
+    let dir = temp_dir("close");
+    let doc = dir.join("flow.md");
+    std::fs::write(&doc, "# Flow\n\n```mermaid\nflowchart TD\n  A --> B --> C --> D\n```\n").unwrap();
+    let mut app = desktop("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    app.drop_files("id:reader", vec![file_url(&doc)]).unwrap();
+    app.wait_for("label:Expand").unwrap();
+    app.press("label:Expand").unwrap();
+    app.wait_for("label:Close >> nth=0").unwrap();
+    assert!(app.shows("Drag to move · Ctrl + wheel to zoom · Esc or Close to leave"), "{:?}", app.screen().texts());
+    app.press("label:Close").unwrap();
+    app.wait_for_gone("Drag to move · Ctrl + wheel to zoom · Esc or Close to leave", Duration::from_secs(5)).unwrap();
+}

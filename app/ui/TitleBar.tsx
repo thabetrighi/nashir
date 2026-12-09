@@ -9,6 +9,7 @@ import { t } from "./i18n";
 import { hitSize, phone, sidebarVisible, toggleSidebar } from "./layout";
 import { Logo } from "./Logo";
 import { copyPath, openDialog } from "./actions";
+import { newDocument, pasteDocument } from "./state";
 import {
   activeKey,
   closeOtherTabs,
@@ -91,7 +92,8 @@ function TabItem(props: { tab: () => Tab }) {
           {props.tab().name}
         </Text>
       )}
-      {props.tab().changed ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: p().warningText }} /> : null}
+      {props.tab().dirty ? <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: p().accent }} /> : null}
+      {props.tab().changed && !props.tab().dirty ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: p().warningText }} /> : null}
       {props.tab().pinned ? (
         <Icon name="pin" size={13} color={p().textMuted} />
       ) : (
@@ -135,7 +137,14 @@ export function TitleBar() {
         <Each of={tabs()} key={(x: Tab) => x.key}>
           {(tab) => <TabItem tab={tab} />}
         </Each>
-        <IconButton icon="plus" label={t("action.open")} size={16} onPress={openDialog} />
+        <IconButton
+          icon="plus"
+          label={t("action.new")}
+          size={16}
+          onPress={() => newDocument()}
+        />
+        <IconButton icon="copy" label={t("action.paste")} size={16} onPress={() => pasteDocument()} />
+        <IconButton icon="open" label={t("action.open")} size={16} onPress={openDialog} />
       </Scroll>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
         <IconButton icon="search" label={`${t("action.search")} (Ctrl+F)`} active={searchOpen()} disabled={!tabs().length} onPress={() => searchOpen.set(!searchOpen())} />

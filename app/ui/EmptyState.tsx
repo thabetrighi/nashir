@@ -7,11 +7,14 @@ import { t } from "./i18n";
 import { Logo } from "./Logo";
 import { openDialog } from "./actions";
 import { Menu } from "nsh/desktop";
-import { forgetRecent, openPaths, openWelcome, recent, type RecentEntry, settings } from "./state";
+import { forgetRecent, newDocument, openPaths, pasteDocument, openWelcome, recent, type RecentEntry, settings } from "./state";
 import { palette } from "./theme";
 
 const SHORTCUTS: [string, string][] = [
+  ["Ctrl + N", "action.new"],
   ["Ctrl + O", "action.open"],
+  ["Ctrl + S", "action.save"],
+  ["Ctrl + E", "action.toggleEdit"],
   ["Ctrl + F", "action.search"],
   ["Ctrl + B", "action.sidebar"],
   ["Ctrl + Tab", "action.nextTab"],
@@ -73,6 +76,8 @@ export function EmptyState(props: { dropping: boolean }) {
           <Text style={{ fontSize: 14.5, color: p().textSoft }}>{props.dropping ? t("empty.drop") : t("empty.subtitle")}</Text>
           <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
             <Button kind="primary" icon="open" label={t("action.open")} hint="Ctrl+O" onPress={openDialog} />
+            <Button icon="file" label={t("empty.new")} hint="Ctrl+N" onPress={() => newDocument()} />
+            <Button icon="copy" label={t("empty.paste")} onPress={() => pasteDocument()} />
             <Button icon="book" label={t("action.welcome")} onPress={openWelcome} />
           </View>
         </View>

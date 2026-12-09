@@ -125,6 +125,21 @@ export async function openWelcome(lang: string): Promise<DocumentMeta> {
   return JSON.parse(await Library.openWelcome(lang)) as DocumentMeta;
 }
 
+/** Opens `text` as a document: a new one (empty `path`) or a file's draft. */
+export async function openText(path: string, name: string, text: string): Promise<DocumentMeta> {
+  return JSON.parse(await Library.openText(path, name, text)) as DocumentMeta;
+}
+
+/** Replaces a document's text (an edit); resolves with the new document, under a new id. */
+export async function updateText(id: number, text: string): Promise<DocumentMeta> {
+  return JSON.parse(await Library.updateText(id, text)) as DocumentMeta;
+}
+
+export const sourceOf = (id: number): string => Library.source(id);
+export const saveDocument = (id: number): Promise<void> => Library.save(id);
+/** Asks where to save; resolves with the new path, or "" when cancelled. */
+export const saveDocumentAs = (id: number, name: string): Promise<string> => Library.saveAs(id, name);
+
 export function sectionMarkdown(id: number, index: number, query: string): string {
   return query.trim() ? Library.highlighted(id, index, query) : Library.section(id, index);
 }

@@ -7,6 +7,7 @@
 import { computed, effect, keymap, mount, platform, signal, Text, View } from "nsh";
 import { currentWindow, isAvailable, Menu } from "nsh/desktop";
 import { bookmarkCurrent, openDialog, stepHeading } from "./ui/actions";
+import { CloseConfirm, DocBar, Workspace } from "./ui/Editor";
 import { EmptyState } from "./ui/EmptyState";
 import { LANGUAGES, lang, t, uiRtl } from "./ui/i18n";
 import { closeDrawer, compact, drawerOpen, insets, phone, sidebarVisible, toggleSidebar, trackTabForDrawer } from "./ui/layout";
@@ -19,6 +20,11 @@ import {
   activeKey,
   activeTab,
   clearRecent,
+  newDocument,
+  pasteDocument,
+  saveTab,
+  setView,
+  restoreDraft,
   closeTab,
   cycleTab,
   focusPath,
@@ -77,16 +83,27 @@ function Main() {
   // Re-create the reader when the tab, its status or its document change.
   const viewKey = computed(() => {
     const tab = activeTab();
-    return tab ? `${tab.key}:${tab.status}:${tab.meta?.id ?? ""}` : "empty";
+    if (!tab) return "empty";
+    // Editing keeps one editor alive across edits (each edit issues a new document id).
+    if (tab.view !== "read" && tab.status === "ready") return `${tab.key}:${tab.view}`;
+    return `${tab.key}:${tab.status}:${tab.meta?.id ?? ""}`;
+  });
+  const editable = computed(() => {
+    const tab = activeTab();
+    return tab && tab.status === "ready" && tab.meta && !tab.builtin ? tab.key : null;
   });
   return (
     <View style={{ flex: 1 }}>
+      <Each of={editable() ? [editable()!] : []} key={(k: string) => k}>
+        {() => <DocBar tab={activeTab()!} />}
+      </Each>
       <Each of={[viewKey()]} key={(k: string) => k}>
         {() => {
           const tab = activeTab();
           if (!tab) return <EmptyState dropping={dropping()} />;
           if (tab.status === "loading") return <LoadingView />;
           if (tab.status === "error") return <ErrorView tab={activeTab()!} />;
+          if (tab.view !== "read") return <Workspace tab={tab} tabNow={() => activeTab()!} />;
           return <Reader tab={activeTab()!} />;
         }}
       </Each>
@@ -145,6 +162,7 @@ function App() {
       ) : null}
       <Toasts />
       <SettingsDialog />
+      <CloseConfirm />
       <UpdateNotes />
     </View>
   );
@@ -164,7 +182,11 @@ effect(() => {
     {
       label: t("menu.file"),
       submenu: [
+        { label: t("action.new"), shortcut: "mod+n", onSelect: () => newDocument() },
+        { label: t("action.paste"), shortcut: "mod+shift+v", onSelect: () => pasteDocument() },
         { label: `${t("action.open")}…`, shortcut: "mod+o", onSelect: openDialog },
+        { label: t("action.save"), shortcut: "mod+s", disabled: !tab || tab.builtin, onSelect: () => tab && saveTab(tab.key) },
+        { label: t("action.saveAs"), shortcut: "mod+shift+s", disabled: !tab || tab.builtin, onSelect: () => tab && saveTab(tab.key, true) },
         {
           label: t("menu.recent"),
           submenu: [
@@ -178,6 +200,7 @@ effect(() => {
         { label: t("action.reopenClosed"), shortcut: "mod+shift+t", onSelect: reopenClosed },
         { label: t("action.reload"), shortcut: "mod+shift+r", disabled: !tab || tab.builtin, onSelect: () => tab && reloadTab(tab.key) },
         { type: "separator" as const },
+        { label: t("action.toggleEdit"), shortcut: "mod+e", disabled: !tab?.meta || tab.builtin, onSelect: () => tab && setView(tab.key, tab.view === "read" ? "split" : "read") },
         { label: t("action.closeTab"), shortcut: "mod+w", disabled: !tab, onSelect: () => tab && closeTab(tab.key, true) },
         !mac && { type: "separator" as const },
         { role: "quit" as const, label: t("action.quit") },
@@ -247,6 +270,20 @@ effect(() => {
 // so the menu above only displays them.
 keymap.bind({
   "mod+o": () => openDialog(),
+  "mod+n": () => newDocument(),
+  "mod+shift+v": () => pasteDocument(),
+  "mod+s": () => {
+    const tab = activeTab();
+    if (tab && !tab.builtin) saveTab(tab.key);
+  },
+  "mod+shift+s": () => {
+    const tab = activeTab();
+    if (tab && !tab.builtin) saveTab(tab.key, true);
+  },
+  "mod+e": () => {
+    const tab = activeTab();
+    if (tab && tab.meta && !tab.builtin) setView(tab.key, tab.view === "read" ? "split" : "read");
+  },
   "mod+f": () => activeTab()?.meta && searchOpen.set(true),
   "mod+b": toggleSidebar,
   "mod+shift+m": () => updateSettings({ comfort: !settings().comfort }),
@@ -295,11 +332,15 @@ async function start() {
   applyStartMode(settings().startMode);
   const launched = launchPaths();
   if (session.tabs.length) {
-    const pinned = session.tabs.filter((x) => x.pinned).map((x) => x.path);
-    const rest = session.tabs.filter((x) => !x.pinned).map((x) => x.path);
+    const drafts = session.tabs.filter((x) => x.draft !== undefined);
+    const clean = session.tabs.filter((x) => x.draft === undefined && x.path);
+    const pinned = clean.filter((x) => x.pinned).map((x) => x.path);
+    const rest = clean.filter((x) => !x.pinned).map((x) => x.path);
+    for (const d of drafts) await restoreDraft(d);
     if (pinned.length) await openPaths(pinned, { focus: false, pinned: true });
     if (rest.length) await openPaths(rest, { focus: false });
     if (session.active) focusPath(session.active);
+    else if (drafts.length) toast(t("doc.restored"));
   }
   if (launched.length) {
     await openPaths(launched);

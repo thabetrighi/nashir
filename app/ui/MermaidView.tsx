@@ -3,9 +3,9 @@
 // native Text views placed over it, so Arabic is shaped by the system's
 // text engine, selectable, and read by screen readers.
 
-import { Canvas, Clipboard, PanResponder, Path2D, Scroll, type ScrollRef, signal, Text, View } from "nsh";
+import { Canvas, Clipboard, PanResponder, Path2D, signal, Text, View } from "nsh";
 import { Dialog } from "nsh/base";
-import { IconButton } from "./controls";
+import { Button, IconButton } from "./controls";
 import { t } from "./i18n";
 import { exportDiagramSvg, layoutDiagram, type Scene } from "./native";
 import { settings, toast } from "./state";
@@ -77,12 +77,12 @@ function SceneView(props: { scene: Scene; zoom: number }) {
   );
 }
 
-/** A diagram's zoom: fitted to the available space, or a fixed scale. */
+/** A diagram's zoom and position: fitted to the available space or a fixed scale; centered until dragged. */
 function createZoom(scene: Scene, full: boolean) {
   const mode = signal<"fit" | number>(full || settings().diagramFit === "fit" ? "fit" : 1);
   const avail = signal({ w: 0, h: 0 });
-  /** The hand tool: dragging moves the diagram. Always on in the full view. */
-  const hand = signal(full);
+  /** Where the diagram's corner is, once the person has moved it; null keeps it centered. */
+  const off = signal<{ x: number; y: number } | null>(null);
   const fitZoom = () => {
     const { w, h } = avail();
     if (w <= 0) return 1;
@@ -91,13 +91,17 @@ function createZoom(scene: Scene, full: boolean) {
     return Math.min(full ? 3 : 1.25, Math.max(0.2, value));
   };
   const zoom = () => (mode() === "fit" ? fitZoom() : (mode() as number));
+  const setMode = (next: "fit" | number) => {
+    off.set(null);
+    mode.set(next);
+  };
   const step = (dir: number) => {
     const now = zoom();
     const next = dir > 0 ? ZOOMS.find((z) => z > now + 0.001) : [...ZOOMS].reverse().find((z) => z < now - 0.001);
-    if (next) mode.set(next);
+    if (next) setMode(next);
   };
-  const scale = (factor: number) => mode.set(Math.min(4, Math.max(0.2, zoom() * factor)));
-  return { mode, avail, hand, zoom, step, scale };
+  const scale = (factor: number) => setMode(Math.min(4, Math.max(0.2, zoom() * factor)));
+  return { mode, setMode, avail, off, zoom, step, scale };
 }
 
 type ZoomState = ReturnType<typeof createZoom>;
@@ -111,15 +115,14 @@ function Toolbar(props: { state: ZoomState; source: string; kind: string; onExpa
       <View
         role="button"
         accessibilityLabel={t("diagram.actual")}
-        onPress={() => z.mode.set(1)}
+        onPress={() => z.setMode(1)}
         style={{ minWidth: 46, height: 26, alignItems: "center", justifyContent: "center", borderRadius: 6, cursor: "pointer" }}
         hoverStyle={{ backgroundColor: p().hover }}
       >
         <Text style={{ fontSize: 12, color: p().textSoft, fontWeight: "600", direction: "ltr" }}>{`${Math.round(z.zoom() * 100)}%`}</Text>
       </View>
       <IconButton icon="zoomIn" label={t("diagram.zoomIn")} size={16} onPress={() => z.step(1)} />
-      <IconButton icon="fit" label={t("diagram.fitWidth")} size={16} active={z.mode() === "fit"} onPress={() => z.mode.set("fit")} />
-      <IconButton icon="hand" label={t("diagram.hand")} size={16} active={z.hand()} onPress={() => z.hand.set(!z.hand())} />
+      <IconButton icon="fit" label={t("diagram.fitWidth")} size={16} active={z.mode() === "fit"} onPress={() => z.setMode("fit")} />
       <View style={{ width: 1, height: 18, backgroundColor: p().divider, marginHorizontal: 4 }} />
       <IconButton
         icon="copy"
@@ -148,46 +151,57 @@ function Toolbar(props: { state: ZoomState; source: string; kind: string; onExpa
 }
 
 /**
- * The scrolling surface of a diagram: Ctrl + wheel and pinch zoom, the hand
- * tool to drag it around, and the available size reported for fitting.
+ * The surface a diagram sits on. Dragging moves the diagram (always, without
+ * needing a tool or a zoom); Ctrl + wheel and pinch zoom; in the full view the
+ * wheel moves it too. The diagram is placed by its own offset, so it works
+ * the same whatever the size, and the surface is as tall as the diagram
+ * (up to a limit), so nothing is cut off.
  */
 function Viewport(props: { scene: Scene; state: ZoomState; full: boolean }) {
   const z = props.state;
-  let hRef: ScrollRef | undefined;
-  let vRef: ScrollRef | undefined;
-  let at = { x: 0, y: 0 };
+  const pad = props.full ? 24 : 12;
+  const content = () => ({ w: props.scene.width * z.zoom(), h: props.scene.height * z.zoom() });
+  const height = () => (props.full ? undefined : Math.min(560, Math.max(140, content().h + pad * 2)));
+  const place = () => {
+    const { w, h } = z.avail();
+    const c = content();
+    const o = z.off();
+    const keep = 80;
+    const x = o ? o.x : c.w + pad * 2 <= w ? (w - c.w) / 2 : pad;
+    const y = o ? o.y : c.h + pad * 2 <= (height() ?? h) ? ((height() ?? h) - c.h) / 2 : pad;
+    return {
+      x: w > 0 ? Math.min(w - keep, Math.max(keep - c.w, x)) : x,
+      y: (height() ?? h) > 0 ? Math.min((height() ?? h) - keep, Math.max(keep - c.h, y)) : y,
+    };
+  };
   let from = { x: 0, y: 0 };
   const pan = PanResponder.create({
     onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_e, g) => z.hand() && (Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3),
+    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 3 || Math.abs(g.dy) > 3,
+    onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: () => {
-      from = { ...at };
+      from = place();
     },
-    onPanResponderMove: (_e, g) => {
-      hRef?.scrollTo({ x: Math.max(0, from.x - g.dx), animated: false });
-      vRef?.scrollTo({ y: Math.max(0, from.y - g.dy), animated: false });
-    },
+    onPanResponderMove: (_e, g) => z.off.set({ x: from.x + g.dx, y: from.y + g.dy }),
   });
   return (
     <View
-      style={{ flex: props.full ? 1 : undefined, maxHeight: props.full ? undefined : 560, direction: "ltr", cursor: z.hand() ? "grab" : undefined }}
+      style={{ flex: props.full ? 1 : undefined, height: height(), overflow: "hidden", direction: "ltr", cursor: "grab" }}
       onLayout={(e) => z.avail.set({ w: e.bounds.size.width, h: e.bounds.size.height })}
       onWheel={(e) => {
-        if (e.modifiers.control || e.modifiers.platform) z.step(e.delta.y < 0 ? 1 : -1);
+        if (e.modifiers.control || e.modifiers.platform) {
+          z.step(e.delta.y < 0 ? 1 : -1);
+        } else if (props.full) {
+          const at = place();
+          z.off.set({ x: at.x, y: at.y - Math.sign(e.delta.y) * 70 });
+        }
       }}
       onPinch={(e) => z.scale(1 + e.delta)}
       {...pan.panHandlers}
     >
-      <Scroll ref={(n: ScrollRef) => (vRef = n)} onScroll={(e) => (at = { ...at, y: e.offset.y })} style={{ flex: props.full ? 1 : undefined }}>
-        <Scroll
-          horizontal
-          ref={(n: ScrollRef) => (hRef = n)}
-          onScroll={(e) => (at = { ...at, x: e.offset.x })}
-          contentStyle={{ flexGrow: 1, justifyContent: "center", padding: props.full ? 24 : 12 }}
-        >
-          <SceneView scene={props.scene} zoom={z.zoom()} />
-        </Scroll>
-      </Scroll>
+      <View style={{ position: "absolute", left: place().x, top: place().y }}>
+        <SceneView scene={props.scene} zoom={z.zoom()} />
+      </View>
     </View>
   );
 }
@@ -249,14 +263,26 @@ export function MermaidView(props: { source: string }) {
         animation="fade"
         onOpenChange={(e) => expanded.set(e.open)}
         backdropStyle={{ backgroundColor: p().overlay }}
-        style={{ flex: 1, margin: 0, borderRadius: 0, backgroundColor: p().diagram.bg, overflow: "hidden" }}
+        style={{
+          width: 1400,
+          maxWidth: "94%",
+          height: "86%",
+          alignSelf: "center",
+          marginVertical: "auto",
+          borderRadius: 14,
+          backgroundColor: p().diagram.bg,
+          borderWidth: 1,
+          borderColor: p().border,
+          overflow: "hidden",
+          boxShadow: [{ x: 0, y: 18, blur: 48, color: p().shadow }],
+        }}
       >
-        <View style={{ direction: "ltr", flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 8, borderBottomWidth: 1, borderColor: p().divider, flexWrap: "wrap" }}>
-          <Text style={{ fontSize: 14, fontWeight: "600", color: p().text, paddingHorizontal: 8 }}>{scene.title ?? t("diagram.label", { kind: scene.kind })}</Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Toolbar state={full} source={props.source} kind={scene.kind} />
-            <IconButton icon="close" label={t("action.close")} onPress={() => expanded.set(false)} />
-          </View>
+        <View style={{ direction: "ltr", flexDirection: "row", alignItems: "center", gap: 8, padding: 8, borderBottomWidth: 1, borderColor: p().divider, flexWrap: "wrap", backgroundColor: p().chrome }}>
+          <Button compact kind="primary" icon="close" label={t("diagram.close")} hint="Esc" onPress={() => expanded.set(false)} />
+          <Text style={{ flex: 1, minWidth: 60, fontSize: 14, fontWeight: "600", color: p().text, paddingHorizontal: 8, numberOfLines: 1 }}>
+            {scene.title ?? t("diagram.label", { kind: scene.kind })}
+          </Text>
+          <Toolbar state={full} source={props.source} kind={scene.kind} />
         </View>
         {expanded() ? <Viewport scene={scene} state={full} full /> : null}
         <Text style={{ fontSize: 11.5, color: p().textMuted, textAlign: "center", paddingVertical: 6 }}>{t("diagram.hint")}</Text>

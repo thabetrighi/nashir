@@ -3,7 +3,7 @@
 // `Storage` (a JSON file in %APPDATA%\app.nashir.reader on Windows).
 // Nothing leaves the device.
 
-import { announce, batch, computed, effect, setColorScheme, signal, Storage } from "nsh";
+import { announce, batch, Clipboard, computed, effect, setColorScheme, signal, Storage } from "nsh";
 import { lang, type Lang, t } from "./i18n";
 import {
   closeDocument,
@@ -11,7 +11,12 @@ import {
   fileChanged,
   openDocument,
   type OpenError,
+  openText,
   openWelcome as openWelcomeNative,
+  saveDocument,
+  saveDocumentAs,
+  sourceOf,
+  updateText,
 } from "./native";
 
 // ------------------------------------------------------------- settings
@@ -99,6 +104,9 @@ export function zoomText(delta: number) {
 
 export type TabStatus = "loading" | "ready" | "error";
 
+/** How a document shows: read, side by side with its source, or the source alone. */
+export type DocView = "read" | "split" | "edit";
+
 export interface Tab {
   key: string;
   path: string;
@@ -112,6 +120,11 @@ export interface Tab {
   /** The file changed on disk since it was opened. */
   changed: boolean;
   builtin: boolean;
+  /** A new document that has no file yet. */
+  untitled: boolean;
+  /** Edited since it was opened or saved. */
+  dirty: boolean;
+  view: DocView;
 }
 
 export const tabs = signal<Tab[]>([]);
@@ -176,6 +189,9 @@ export async function openPaths(paths: string[], options: { focus?: boolean; pin
       section: positions[path] ?? 0,
       changed: false,
       builtin: false,
+      untitled: false,
+      dirty: false,
+      view: "read",
     };
     tabs.update((list) => [...list, tab]);
     lastKey = key;
@@ -212,7 +228,7 @@ export async function openWelcome() {
   const key = `t${++keySeq}`;
   tabs.update((list) => [
     ...list,
-    { key, path: "", name: t("action.welcome"), status: "loading", meta: null, error: null, pinned: false, section: 0, changed: false, builtin: true },
+    { key, path: "", name: t("action.welcome"), status: "loading", meta: null, error: null, pinned: false, section: 0, changed: false, builtin: true, untitled: false, dirty: false, view: "read" },
   ]);
   activeKey.set(key);
   try {
@@ -225,20 +241,29 @@ export async function openWelcome() {
 
 export function reloadTab(key: string) {
   const tab = tabs().find((x) => x.key === key);
-  if (!tab || tab.builtin) return;
+  if (!tab || tab.builtin || tab.untitled) return;
   if (tab.meta) closeDocument(tab.meta.id);
   patchTab(key, { status: "loading", meta: null, error: null, changed: false });
   load(key, tab.path);
 }
 
-export function closeTab(key: string, force = false) {
+/** The tab whose unsaved changes the person is being asked about. */
+export const closeConfirm = signal<string | null>(null);
+
+export function closeTab(key: string, force = false, discard = false) {
   const list = tabs();
   const index = list.findIndex((x) => x.key === key);
   if (index < 0) return;
   const tab = list[index];
   if (tab.pinned && !force) return;
+  if (tab.dirty && !discard) {
+    activeKey.set(key);
+    closeConfirm.set(key);
+    return;
+  }
   if (tab.meta) closeDocument(tab.meta.id);
-  closedStack.push({ path: tab.path, builtin: tab.builtin });
+  drafts.delete(key);
+  if (!tab.untitled) closedStack.push({ path: tab.path, builtin: tab.builtin });
   const rest = list.filter((x) => x.key !== key);
   batch(() => {
     tabs.set(rest);
@@ -248,6 +273,17 @@ export function closeTab(key: string, force = false) {
     }
   });
   schedulePersist();
+}
+
+/** Saves the tab being closed, then closes it (the confirmation's "Save"). */
+export async function saveAndClose(key: string) {
+  closeConfirm.set(null);
+  if (await saveTab(key)) closeTab(key, true, true);
+}
+
+export function discardAndClose(key: string) {
+  closeConfirm.set(null);
+  closeTab(key, true, true);
 }
 
 export function closeOtherTabs(key: string) {
@@ -279,6 +315,179 @@ export function cycleTab(step: number) {
 
 export function dismissChange(key: string) {
   patchTab(key, { changed: false });
+}
+
+// ------------------------------------------------------------- creating & editing
+
+/** The text of each edited tab (the editor's own copy; Rust's follows it a moment later). */
+const drafts = new Map<string, string>();
+const parsing = new Map<string, Promise<void>>();
+const parseTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Editing is for documents of reasonable size. */
+export const MAX_EDIT_BYTES = 5 * 1024 * 1024;
+
+function untitledName(): string {
+  const base = t("doc.untitled");
+  const taken = new Set(tabs().map((x) => x.name));
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? `${base}.md` : `${base} ${n}.md`;
+    if (!taken.has(name)) return name;
+  }
+}
+
+async function openTextTab(
+  options: { path: string; name: string; text: string; view: DocView; dirty: boolean; pinned?: boolean; focus?: boolean },
+): Promise<string> {
+  const key = `t${++keySeq}`;
+  const untitled = !options.path;
+  tabs.update((list) => [
+    ...list,
+    {
+      key,
+      path: options.path,
+      name: options.name,
+      status: "loading",
+      meta: null,
+      error: null,
+      pinned: options.pinned ?? false,
+      section: 0,
+      changed: false,
+      builtin: false,
+      untitled,
+      dirty: options.dirty,
+      view: options.view,
+    },
+  ]);
+  if (options.focus !== false) activeKey.set(key);
+  try {
+    const meta = await openText(options.path, options.name, options.text);
+    patchTab(key, { status: "ready", meta, name: meta.name });
+    if (options.dirty) drafts.set(key, options.text);
+  } catch (e) {
+    patchTab(key, { status: "error", error: { code: "io", message: String(e) } });
+  }
+  schedulePersist();
+  return key;
+}
+
+/** A new, empty document, ready to type in. */
+export function newDocument() {
+  return openTextTab({ path: "", name: untitledName(), text: "", view: "edit", dirty: false });
+}
+
+/** A new document holding the Markdown on the clipboard. */
+export async function pasteDocument() {
+  let text = "";
+  try {
+    text = await Clipboard.readText();
+  } catch {
+    // clipboard unavailable
+  }
+  if (!text.trim()) {
+    toast(t("doc.clipboardEmpty"), "error");
+    return;
+  }
+  const heading = /^#{1,6}\s+(.+?)\s*#*\s*$/m.exec(text)?.[1]?.replace(/[\\/:*?"<>|]/g, " ").trim();
+  const name = heading ? `${heading.slice(0, 48)}.md` : untitledName();
+  await openTextTab({ path: "", name, text, view: "read", dirty: true });
+  toast(t("doc.pasted"));
+}
+
+export function setView(key: string, view: DocView) {
+  const tab = tabs().find((x) => x.key === key);
+  if (!tab || tab.builtin || !tab.meta) return;
+  if (view !== "read" && tab.meta.bytes > MAX_EDIT_BYTES) {
+    toast(t("doc.tooBigToEdit"), "error");
+    return;
+  }
+  patchTab(key, { view });
+}
+
+/** The text the editor shows for `key`. */
+export function draftText(key: string): string {
+  const tab = tabs().find((x) => x.key === key);
+  return drafts.get(key) ?? (tab?.meta ? sourceOf(tab.meta.id) : "");
+}
+
+/** The editor changed the text of `key`: remember it and refresh the preview shortly. */
+export function editText(key: string, text: string) {
+  drafts.set(key, text);
+  const tab = tabs().find((x) => x.key === key);
+  if (tab && !tab.dirty) patchTab(key, { dirty: true });
+  const timer = parseTimers.get(key);
+  if (timer) clearTimeout(timer);
+  parseTimers.set(
+    key,
+    setTimeout(() => {
+      parseTimers.delete(key);
+      void parseNow(key);
+    }, 350),
+  );
+  schedulePersist();
+}
+
+function parseNow(key: string): Promise<void> {
+  const text = drafts.get(key);
+  const tab = tabs().find((x) => x.key === key);
+  if (text === undefined || !tab?.meta) return Promise.resolve();
+  const run = (parsing.get(key) ?? Promise.resolve()).then(async () => {
+    const current = tabs().find((x) => x.key === key);
+    if (!current?.meta) return;
+    try {
+      const meta = await updateText(current.meta.id, drafts.get(key) ?? text);
+      patchTab(key, { meta, name: current.untitled ? current.name : meta.name });
+    } catch {
+      // the next edit parses again
+    }
+  });
+  parsing.set(key, run);
+  return run;
+}
+
+/** Brings Rust's copy of `key` up to date with the editor's (before saving). */
+async function flush(key: string) {
+  const timer = parseTimers.get(key);
+  if (timer) {
+    clearTimeout(timer);
+    parseTimers.delete(key);
+    await parseNow(key);
+  } else {
+    await parsing.get(key);
+  }
+}
+
+/** Saves `key` to its file, asking where when it has none. Resolves false if cancelled or failed. */
+export async function saveTab(key: string, forceAsk = false): Promise<boolean> {
+  await flush(key);
+  const tab = tabs().find((x) => x.key === key);
+  if (!tab?.meta || tab.builtin) return false;
+  try {
+    if (tab.untitled || forceAsk) {
+      const path = await saveDocumentAs(tab.meta.id, tab.name);
+      if (!path) return false;
+      const meta = await updateText(tab.meta.id, sourceOf(tab.meta.id));
+      patchTab(key, { meta, name: meta.name, path: meta.path, untitled: false, dirty: false, changed: false });
+      remember(meta.path, meta.name);
+    } else {
+      await saveDocument(tab.meta.id);
+      patchTab(key, { dirty: false, changed: false });
+    }
+    drafts.delete(key);
+    toast(t("doc.saved"));
+    schedulePersist();
+    return true;
+  } catch (e) {
+    toast(t("doc.saveFailed", { message: String(e).replace(/^.*?io:/, "") }), "error");
+    return false;
+  }
+}
+
+/** Drops the edits of `key` and reads the file again. */
+export function discardChanges(key: string) {
+  drafts.delete(key);
+  patchTab(key, { dirty: false });
+  reloadTab(key);
 }
 
 // ------------------------------------------------------------- change detection
@@ -382,10 +591,15 @@ function schedulePersist() {
 
 function persist() {
   persistTimer = null;
-  const session = {
+  const session: Session = {
     tabs: tabs()
       .filter((x) => !x.builtin)
-      .map((x) => ({ path: x.path, pinned: x.pinned })),
+      .map((x) => ({
+        path: x.path,
+        pinned: x.pinned,
+        // Unsaved edits survive a crash or a quit: kept as drafts.
+        ...(x.dirty && drafts.has(x.key) ? { draft: drafts.get(x.key), name: x.name } : {}),
+      })),
     active: tabs().find((x) => x.key === activeKey())?.path ?? null,
   };
   const writes: [string, unknown][] = [
@@ -430,8 +644,26 @@ async function readArray<T>(key: string): Promise<T[]> {
   }
 }
 
+export interface SessionTab {
+  path: string;
+  pinned: boolean;
+  /** Unsaved text, and the name shown for it. */
+  draft?: string;
+  name?: string;
+}
+
+export interface Session {
+  tabs: SessionTab[];
+  active: string | null;
+}
+
+/** Reopens an edited document from its saved draft. */
+export function restoreDraft(entry: SessionTab) {
+  return openTextTab({ path: entry.path, name: entry.name ?? baseName(entry.path), text: entry.draft ?? "", view: "edit", dirty: true, pinned: entry.pinned, focus: false });
+}
+
 /** Loads persisted state; returns the session's documents to reopen. */
-export async function loadPersisted(): Promise<{ tabs: { path: string; pinned: boolean }[]; active: string | null }> {
+export async function loadPersisted(): Promise<Session> {
   const s = await read<Settings>(KEYS.settings, { ...DEFAULT_SETTINGS });
   settings.set(s);
   try {
@@ -443,9 +675,11 @@ export async function loadPersisted(): Promise<{ tabs: { path: string; pinned: b
   recent.set(await readArray<RecentEntry>(KEYS.recent));
   bookmarks.set(await read<Record<string, Bookmark[]>>(KEYS.bookmarks, {}));
   positions = await read<Record<string, number>>(KEYS.positions, {});
-  const session = await read<{ tabs: { path: string; pinned: boolean }[]; active: string | null }>(KEYS.session, { tabs: [], active: null });
+  const session = await read<Session>(KEYS.session, { tabs: [], active: null });
   loaded = true;
-  return s.restoreSession ? session : { tabs: [], active: null };
+  if (s.restoreSession) return session;
+  // Unsaved drafts come back whatever the setting.
+  return { tabs: session.tabs.filter((x) => x.draft !== undefined), active: null };
 }
 
 // Persist whenever settings or the language change, and follow the theme.

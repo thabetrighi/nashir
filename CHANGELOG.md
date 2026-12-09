@@ -6,6 +6,16 @@ All notable changes to Nashir are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- **Editing.** Nashir is no longer read-only: create a **new document** (Ctrl+N), **paste Markdown from the clipboard** as a document (Ctrl+Shift+V), or switch any file to **Edit** or **Split** (live preview) view (Ctrl+E). A formatting toolbar (bold, italic, headings, lists, tasks, quote, code, link, image, table, diagram, divider), **Save / Save as** (Ctrl+S, Ctrl+Shift+S), an unsaved-changes marker on the tab, and a "Save changes?" prompt when closing. Unsaved edits are kept as drafts and restored on the next start.
+
+### Fixed
+
+- **Diagrams:** dragging now moves a diagram at any zoom, with no tool to switch on; diagrams are no longer cut off in the page (the frame grows with the diagram); the full-window view is a framed card with a clear **Close** button (and Esc) that no longer sits under the window's own buttons.
+
 ## [0.3.1] - 2026-12-03
 
 ### Changed
