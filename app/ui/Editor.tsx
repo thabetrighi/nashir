@@ -1,12 +1,12 @@
 // Editing: the document bar (view, save), a formatting toolbar and the
 // Markdown source, shown beside a live preview or alone.
 
-import { Scroll, signal, Text, View } from "nsh";
+import { computed, Scroll, signal, Text, View } from "nsh";
 import { Dialog, Input } from "nsh/base";
-import { Button, Segmented } from "./controls";
+import { Button } from "./controls";
 import { CODE_BLOCK, DIAGRAM, type Edit, heading, insertBlock, link, linePrefix, ordered, TABLE, wrap } from "./format";
 import { Icon, type IconName } from "./Icon";
-import { t } from "./i18n";
+import { formatNumber, t } from "./i18n";
 import { compact, phone } from "./layout";
 import { Reader } from "./Reader";
 import {
@@ -25,44 +25,83 @@ import {
 import { palette, readingFont } from "./theme";
 import { settings } from "./state";
 
-/** The bar above an editable document: how it shows, and saving. */
+function ViewTab(props: { view: DocView; icon: IconName; label: string; current: () => DocView; onPick: (v: DocView) => void }) {
+  const p = palette;
+  const on = () => props.current() === props.view;
+  return (
+    <View
+      role="button"
+      accessibilityLabel={props.label}
+      accessibilityState={{ selected: on() }}
+      onPress={() => props.onPick(props.view)}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 7,
+        height: 32,
+        paddingHorizontal: phone() ? 10 : 13,
+        borderRadius: 8,
+        backgroundColor: on() ? p().page : "transparent",
+        borderWidth: on() ? 1 : 0,
+        borderColor: p().border,
+        cursor: "pointer",
+      }}
+      hoverStyle={{ backgroundColor: on() ? p().page : p().hover }}
+    >
+      <Icon name={props.icon} size={16} color={on() ? p().accent : p().textSoft} />
+      {phone() && !on() ? null : <Text style={{ fontSize: 13, fontWeight: on() ? "600" : "500", color: on() ? p().text : p().textSoft }}>{props.label}</Text>}
+    </View>
+  );
+}
+
+/** The bar above an editable document: how it shows, its state, and saving. */
 export function DocBar(props: { tab: Tab }) {
   const p = palette;
   const tab = () => tabs().find((x) => x.key === props.tab.key) ?? props.tab;
+  const pick = (v: DocView) => setView(tab().key, v);
   return (
     <View
       style={{
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
+        gap: 12,
         paddingHorizontal: phone() ? 8 : 16,
-        paddingVertical: 6,
+        height: 48,
         borderBottomWidth: 1,
         borderColor: p().divider,
         backgroundColor: p().chrome,
-        flexWrap: "wrap",
       }}
     >
-      <Segmented<DocView>
-        label={t("view.label")}
-        value={tab().view}
-        onChange={(v) => setView(tab().key, v)}
-        options={[
-          { value: "read", label: t("view.read") },
-          ...(compact() ? [] : [{ value: "split" as const, label: t("view.split") }]),
-          { value: "edit", label: t("view.edit") },
-        ]}
-      />
-      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minWidth: 80 }}>
-        {tab().dirty ? (
-          <>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: p().warningText }} />
-            <Text style={{ fontSize: 12.5, color: p().textMuted, numberOfLines: 1 }}>{t("doc.unsaved")}</Text>
-          </>
-        ) : null}
+      <View
+        accessibilityLabel={t("view.label")}
+        style={{ flexDirection: "row", alignItems: "center", gap: 2, padding: 3, borderRadius: 11, backgroundColor: p().panel, borderWidth: 1, borderColor: p().divider }}
+      >
+        <ViewTab view="read" icon="book" label={t("view.read")} current={() => tab().view} onPick={pick} />
+        {compact() ? null : <ViewTab view="split" icon="split" label={t("view.split")} current={() => tab().view} onPick={pick} />}
+        <ViewTab view="edit" icon="edit" label={t("view.edit")} current={() => tab().view} onPick={pick} />
       </View>
-      {tab().dirty && !tab().untitled ? <Button compact kind="ghost" label={t("action.discardChanges")} onPress={() => discardChanges(tab().key)} /> : null}
-      <Button compact kind={tab().dirty ? "primary" : "secondary"} icon="download" label={t("action.save")} hint={phone() ? undefined : "Ctrl+S"} onPress={() => saveTab(tab().key)} />
+      <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 8, minWidth: 0 }}>
+        {phone() ? null : (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              paddingHorizontal: 10,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: tab().dirty ? p().warningSoft : p().accentSoft,
+            }}
+          >
+            <Icon name={tab().dirty ? "edit" : "check"} size={13} color={tab().dirty ? p().warningText : p().accent} strokeWidth={2} />
+            <Text style={{ fontSize: 12, fontWeight: "600", color: tab().dirty ? p().warningText : p().accent }}>
+              {tab().dirty ? t("doc.unsaved") : tab().untitled ? t("doc.notSaved") : t("doc.saved")}
+            </Text>
+          </View>
+        )}
+      </View>
+      {tab().dirty && !tab().untitled && !phone() ? <Button compact kind="ghost" label={t("action.discardChanges")} onPress={() => discardChanges(tab().key)} /> : null}
+      <Button compact kind={tab().dirty || tab().untitled ? "primary" : "secondary"} icon="save" label={t("action.save")} hint={phone() ? undefined : "Ctrl+S"} onPress={() => saveTab(tab().key)} />
     </View>
   );
 }
@@ -76,23 +115,23 @@ interface Tool {
 }
 
 const TOOLS: (Tool | "|")[] = [
-  { id: "bold", label: "fmt.bold", glyph: "B", apply: (x, s) => wrap(x, s, "**", "**", t("fmt.text")) },
-  { id: "italic", label: "fmt.italic", glyph: "I", apply: (x, s) => wrap(x, s, "*", "*", t("fmt.text")) },
-  { id: "strike", label: "fmt.strike", glyph: "S", apply: (x, s) => wrap(x, s, "~~", "~~", t("fmt.text")) },
+  { id: "bold", label: "fmt.bold", icon: "bold", apply: (x, s) => wrap(x, s, "**", "**", t("fmt.text")) },
+  { id: "italic", label: "fmt.italic", icon: "italic", apply: (x, s) => wrap(x, s, "*", "*", t("fmt.text")) },
+  { id: "strike", label: "fmt.strike", icon: "strike", apply: (x, s) => wrap(x, s, "~~", "~~", t("fmt.text")) },
   "|",
-  { id: "heading", label: "fmt.heading", glyph: "H", apply: heading },
-  { id: "quote", label: "fmt.quote", glyph: "”", apply: (x, s) => linePrefix(x, s, "> ") },
+  { id: "heading", label: "fmt.heading", icon: "heading", apply: heading },
+  { id: "quote", label: "fmt.quote", icon: "quote", apply: (x, s) => linePrefix(x, s, "> ") },
   { id: "list", label: "fmt.list", icon: "list", apply: (x, s) => linePrefix(x, s, "- ") },
-  { id: "ordered", label: "fmt.ordered", glyph: "1.", apply: ordered },
-  { id: "task", label: "fmt.task", glyph: "☑", apply: (x, s) => linePrefix(x, s, "- [ ] ") },
+  { id: "ordered", label: "fmt.ordered", icon: "ordered", apply: ordered },
+  { id: "task", label: "fmt.task", icon: "task", apply: (x, s) => linePrefix(x, s, "- [ ] ") },
   "|",
-  { id: "code", label: "fmt.code", glyph: "<>", apply: (x, s) => wrap(x, s, "`", "`", "code") },
-  { id: "codeBlock", label: "fmt.codeBlock", glyph: "{ }", apply: (x, s) => insertBlock(x, s, CODE_BLOCK, [4, 4]) },
-  { id: "link", label: "fmt.link", glyph: "🔗", apply: (x, s) => link(x, s, t("fmt.linkText")) },
+  { id: "code", label: "fmt.code", icon: "code", apply: (x, s) => wrap(x, s, "`", "`", "code") },
+  { id: "codeBlock", label: "fmt.codeBlock", icon: "codeBlock", apply: (x, s) => insertBlock(x, s, CODE_BLOCK, [4, 4]) },
+  { id: "link", label: "fmt.link", icon: "link", apply: (x, s) => link(x, s, t("fmt.linkText")) },
   { id: "image", label: "fmt.image", icon: "image", apply: (x, s) => link(x, s, t("fmt.imageAlt"), true) },
-  { id: "table", label: "fmt.table", glyph: "▦", apply: (x, s) => insertBlock(x, s, TABLE, [2, 3]) },
+  { id: "table", label: "fmt.table", icon: "table", apply: (x, s) => insertBlock(x, s, TABLE, [2, 3]) },
   { id: "diagram", label: "fmt.diagram", icon: "diagram", apply: (x, s) => insertBlock(x, s, DIAGRAM) },
-  { id: "rule", label: "fmt.rule", glyph: "—", apply: (x, s) => insertBlock(x, s, "---") },
+  { id: "rule", label: "fmt.rule", icon: "divider", apply: (x, s) => insertBlock(x, s, "---") },
 ];
 
 function ToolButton(props: { tool: Tool; onApply: (tool: Tool) => void }) {
@@ -103,26 +142,11 @@ function ToolButton(props: { tool: Tool; onApply: (tool: Tool) => void }) {
       role="button"
       accessibilityLabel={t(tool.label)}
       onPress={() => props.onApply(tool)}
-      style={{ minWidth: 32, height: 32, paddingHorizontal: 6, borderRadius: 8, alignItems: "center", justifyContent: "center", cursor: "pointer" }}
+      style={{ width: 34, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", cursor: "pointer" }}
       hoverStyle={{ backgroundColor: p().hover }}
       activeStyle={{ backgroundColor: p().pressed }}
     >
-      {tool.icon ? (
-        <Icon name={tool.icon} size={17} color={p().textSoft} />
-      ) : (
-        <Text
-          style={{
-            fontSize: 14,
-            fontWeight: tool.id === "bold" || tool.id === "heading" ? "800" : "600",
-            fontStyle: tool.id === "italic" ? "italic" : "normal",
-            textDecorationLine: tool.id === "strike" ? "line-through" : "none",
-            color: p().textSoft,
-            direction: "ltr",
-          }}
-        >
-          {tool.glyph}
-        </Text>
-      )}
+      <Icon name={tool.icon!} size={18} color={p().textSoft} />
     </View>
   );
 }
@@ -134,6 +158,10 @@ function SourcePane(props: { tab: Tab }) {
   const text = signal(draftText(key));
   const range = signal<{ start: number; end?: number } | undefined>(undefined);
   let sel = { start: 0, end: 0 };
+  const stats = computed(() => {
+    const v = text();
+    return { words: (v.match(/\S+/g) ?? []).length, chars: v.length, lines: v ? v.split("\n").length : 0 };
+  });
 
   const apply = (tool: Tool) => {
     const done = tool.apply(text(), sel);
@@ -145,7 +173,7 @@ function SourcePane(props: { tab: Tab }) {
 
   return (
     <View style={{ flex: 1, minWidth: 0, backgroundColor: p().page }}>
-      <Scroll horizontal scrollbar={false} style={{ flexGrow: 0, borderBottomWidth: 1, borderColor: p().divider }} contentStyle={{ flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 8, paddingVertical: 4, direction: "ltr" }}>
+      <Scroll horizontal scrollbar={false} style={{ flexGrow: 0, borderBottomWidth: 1, borderColor: p().divider, backgroundColor: p().panel }} contentStyle={{ flexDirection: "row", alignItems: "center", gap: 2, paddingHorizontal: 10, paddingVertical: 5, direction: "ltr" }}>
         {TOOLS.map((tool) =>
           tool === "|" ? <View style={{ width: 1, height: 18, backgroundColor: p().divider, marginHorizontal: 4 }} /> : <ToolButton tool={tool} onApply={apply} />,
         )}
@@ -170,7 +198,8 @@ function SourcePane(props: { tab: Tab }) {
         }}
         style={{
           flex: 1,
-          padding: phone() ? 14 : 24,
+          paddingHorizontal: phone() ? 16 : 36,
+          paddingVertical: phone() ? 14 : 28,
           fontSize: Math.max(14, settings().fontSize - 1),
           lineHeight: Math.round(Math.max(14, settings().fontSize - 1) * settings().lineHeight),
           fontFamily: readingFont(),
@@ -180,6 +209,9 @@ function SourcePane(props: { tab: Tab }) {
           backgroundColor: p().page,
         }}
       />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, height: 26, borderTopWidth: 1, borderColor: p().divider, backgroundColor: p().panel }}>
+        <Text style={{ fontSize: 11.5, color: p().textMuted }}>{t("editor.counts", { words: formatNumber(stats().words), chars: formatNumber(stats().chars), lines: formatNumber(stats().lines) })}</Text>
+      </View>
     </View>
   );
 }

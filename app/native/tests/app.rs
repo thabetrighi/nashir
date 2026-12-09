@@ -445,3 +445,32 @@ fn the_expanded_diagram_has_a_clear_close_button() {
     app.press("label:Close").unwrap();
     app.wait_for_gone("Drag to move · Ctrl + wheel to zoom · Esc or Close to leave", Duration::from_secs(5)).unwrap();
 }
+
+#[test]
+fn switching_to_edit_and_split_is_quick() {
+    let dir = temp_dir("speed");
+    let doc = dir.join("big.md");
+    let block = "## قسم\n\nفقرة عربية مع English text و`code` و**تنسيق**.\n\n- عنصر\n- عنصر آخر\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n";
+    std::fs::write(&doc, format!("# Big\n\n{}", block.repeat(std::env::var("N").ok().and_then(|n| n.parse().ok()).unwrap_or(150)))).unwrap();
+    let mut app = desktop("en-US");
+    app.wait_for("Welcome to Nashir").unwrap();
+    app.drop_files("id:reader", vec![file_url(&doc)]).unwrap();
+    app.wait_for("label:Split").unwrap();
+    for view in ["Split", "Edit", "Read", "Edit"] {
+        let started = Instant::now();
+        app.press(&format!("label:{view}")).unwrap();
+        app.wait_for(match view { "Read" => "id:reader", _ => "id:editor" }).unwrap();
+        eprintln!("{view}: {:?}", started.elapsed());
+    }
+    for view in ["Split", "Edit"] {
+        app.press(&format!("label:{view}")).unwrap();
+        app.wait_for("id:editor").unwrap();
+        let started = Instant::now();
+        app.type_text("id:editor", "x").unwrap();
+        eprintln!("type in {view}: {:?}", started.elapsed());
+        std::thread::sleep(Duration::from_millis(900));
+        let started = Instant::now();
+        app.type_text("id:editor", "y").unwrap();
+        eprintln!("type after parse in {view}: {:?}", started.elapsed());
+    }
+}

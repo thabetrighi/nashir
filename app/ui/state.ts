@@ -394,9 +394,11 @@ export async function pasteDocument() {
   toast(t("doc.pasted"));
 }
 
-export function setView(key: string, view: DocView) {
+export async function setView(key: string, view: DocView) {
   const tab = tabs().find((x) => x.key === key);
   if (!tab || tab.builtin || !tab.meta) return;
+  // Showing the document needs the latest edits parsed.
+  if (view !== "edit" && tab.dirty) await flush(key);
   if (view !== "read" && tab.meta.bytes > MAX_EDIT_BYTES) {
     toast(t("doc.tooBigToEdit"), "error");
     return;
@@ -422,7 +424,8 @@ export function editText(key: string, text: string) {
     setTimeout(() => {
       parseTimers.delete(key);
       void parseNow(key);
-    }, 350),
+      // The preview only matters beside the source; alone, the parse can wait.
+    }, tab?.view === "split" ? 700 : 2500),
   );
   schedulePersist();
 }

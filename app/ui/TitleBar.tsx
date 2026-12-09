@@ -9,7 +9,7 @@ import { t } from "./i18n";
 import { hitSize, phone, sidebarVisible, toggleSidebar } from "./layout";
 import { Logo } from "./Logo";
 import { copyPath, openDialog } from "./actions";
-import { newDocument, pasteDocument } from "./state";
+import { newDocument } from "./state";
 import {
   activeKey,
   closeOtherTabs,
@@ -143,7 +143,6 @@ export function TitleBar() {
           size={16}
           onPress={() => newDocument()}
         />
-        <IconButton icon="copy" label={t("action.paste")} size={16} onPress={() => pasteDocument()} />
         <IconButton icon="open" label={t("action.open")} size={16} onPress={openDialog} />
       </Scroll>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>

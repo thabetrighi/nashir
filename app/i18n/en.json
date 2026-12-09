@@ -253,5 +253,7 @@
   "diagram.close": "Close",
   "diagram.moveHint": "Drag to move",
   "doc.restored": "Restored your unsaved documents.",
-  "settings.diagram.hint": "Applies to Mermaid diagrams. Drag a diagram to move it, Ctrl + wheel or the zoom buttons to zoom, and expand to see it full window."
+  "settings.diagram.hint": "Applies to Mermaid diagrams. Drag a diagram to move it, Ctrl + wheel or the zoom buttons to zoom, and expand to see it full window.",
+  "doc.notSaved": "Not saved yet",
+  "editor.counts": "{words} words · {chars} characters · {lines} lines"
 }

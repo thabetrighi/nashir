@@ -6,6 +6,13 @@ All notable changes to Nashir are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-09
+
+### Changed
+
+- **Editor interface:** view switcher with icons (Read, Split, Edit), a status chip (saved / unsaved / not saved yet), a Save button that turns primary when there is something to save, an icon formatting toolbar, wider comfortable text margins and a word / character / line count.
+- **Speed:** the preview is refreshed after a longer pause (and when you leave the editor) instead of re-rendering the whole document while you type; the title bar no longer shows a duplicate icon.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

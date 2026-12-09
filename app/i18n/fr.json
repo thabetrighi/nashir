@@ -253,5 +253,7 @@
   "diagram.close": "Fermer",
   "diagram.moveHint": "Glisser pour déplacer",
   "doc.restored": "Documents non enregistrés restaurés.",
-  "settings.diagram.hint": "S'applique aux diagrammes Mermaid. Faites glisser un diagramme pour le déplacer, Ctrl + molette ou les boutons pour zoomer, et agrandissez-le pour le voir en plein écran."
+  "settings.diagram.hint": "S'applique aux diagrammes Mermaid. Faites glisser un diagramme pour le déplacer, Ctrl + molette ou les boutons pour zoomer, et agrandissez-le pour le voir en plein écran.",
+  "doc.notSaved": "Pas encore enregistré",
+  "editor.counts": "{words} mots · {chars} caractères · {lines} lignes"
 }
