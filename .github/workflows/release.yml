@@ -1,6 +1,6 @@
 name: Release
 
-# Runs when a new version reaches main (app/nsh.json changes and no
+# Runs when a new version reaches main (app/nsh.json or this file changes and no
 # v<version> release exists yet), or when a tag like v0.1.0 is pushed
 # (see docs/release-guide.md). Builds:
 #   - Windows x64: installer (Inno Setup) + portable .zip, optionally signed
